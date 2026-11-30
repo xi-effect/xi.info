@@ -60,7 +60,7 @@ export const MenuItem = ({
     {!href && active !== null && active === item && (
       <motion.div
         transition={transition}
-        className="absolute left-0 top-full z-60 w-auto min-w-[232px] -mt-3 pt-3"
+        className="absolute top-full left-0 z-60 -mt-3 w-max min-w-[24rem] pt-3"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 6 }}

@@ -34,6 +34,7 @@ const OG_EYEBROW: Record<SeoPathT, string> = {
   '/legal/privacy': 'Документы',
   '/legal/consent': 'Документы',
   '/legal/marketing-consent': 'Документы',
+  '/desktop': 'Приложение',
 };
 
 const loadFont = async (filename: string) => {
