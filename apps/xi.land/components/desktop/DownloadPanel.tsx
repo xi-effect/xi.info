@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Button } from '@xipkg/button';
+import { ChevronSmallBottom } from '@xipkg/icons';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 import type { DesktopAssetId } from 'lib/desktop/release';
 import { DESKTOP_ASSET_IDS } from 'lib/desktop/release';
@@ -41,10 +43,13 @@ const DownloadLink = ({ url, label }: { url: string; label: string }) => (
   </Button>
 );
 
+const panelEase = [0.22, 1, 0.36, 1] as const;
+
 export const DownloadPanel = ({ model, id, tone = 'light' }: DownloadPanelProps) => {
   const dark = tone === 'dark';
   const muted = dark ? 'text-gray-30' : 'text-gray-60';
   const quiet = dark ? 'text-gray-40' : 'text-gray-50';
+  const reduceMotion = useReducedMotion();
   const [othersOpen, setOthersOpen] = useState(false);
   const suggestion = model.mobile ? null : suggestedAsset(model.os, model.macArch);
   const activeUrl = suggestion ? model.release?.assets[suggestion] : undefined;
@@ -96,7 +101,12 @@ export const DownloadPanel = ({ model, id, tone = 'light' }: DownloadPanelProps)
       ) : null}
 
       {model.status === 'ready' && model.release ? (
-        <>
+        <motion.div
+          className="flex flex-col items-start gap-4"
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: panelEase }}
+        >
           {DESKTOP_DISTRIBUTION.isBeta ? (
             <p className="inline-flex items-center rounded-full bg-brand-0 px-3 py-1 font-manrope text-sm font-semibold text-brand-100">
               {DESKTOP_COPY.badge}
@@ -145,35 +155,61 @@ export const DownloadPanel = ({ model, id, tone = 'light' }: DownloadPanelProps)
           </p>
 
           {otherAssets.length > 0 && !showComputerList ? (
-            <div className="flex flex-col items-start gap-3">
+            <div className="flex flex-col items-start">
               <button
                 type="button"
                 aria-expanded={othersOpen}
                 onClick={() => setOthersOpen((open) => !open)}
-                className={`cursor-pointer appearance-none border-0 bg-transparent p-0 font-manrope text-sm font-medium underline decoration-current underline-offset-4 ${dark ? 'text-gray-0' : 'text-gray-80'}`}
+                className={`inline-flex cursor-pointer appearance-none items-center gap-1 border-0 bg-transparent p-0 font-manrope text-sm font-medium underline decoration-current underline-offset-4 ${dark ? 'text-gray-0' : 'text-gray-80'}`}
               >
                 {DESKTOP_COPY.otherVersions}
+                <motion.span
+                  aria-hidden
+                  className="inline-flex"
+                  animate={{ rotate: othersOpen ? 180 : 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.28, ease: panelEase }}
+                >
+                  <ChevronSmallBottom className="size-4 shrink-0 fill-current" />
+                </motion.span>
               </button>
-              {othersOpen ? (
-                <div className="flex flex-col items-start gap-2">
-                  {otherAssets.map(({ assetId, url }) => (
-                    <a
-                      key={assetId}
-                      href={url}
-                      download={fileNameOf(url)}
-                      rel="noopener noreferrer"
-                      className={`font-manrope text-base font-medium underline decoration-current underline-offset-4 ${dark ? 'text-gray-0' : 'text-gray-100'}`}
-                    >
-                      {ASSET_CHOICE_LABEL[assetId]}
-                    </a>
-                  ))}
-                </div>
-              ) : null}
+              <AnimatePresence initial={false}>
+                {othersOpen ? (
+                  <motion.div
+                    key="other-platforms"
+                    initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.32, ease: panelEase }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col items-start gap-2 pt-3">
+                      {otherAssets.map(({ assetId, url }, index) => (
+                        <motion.a
+                          key={assetId}
+                          href={url}
+                          download={fileNameOf(url)}
+                          rel="noopener noreferrer"
+                          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: reduceMotion ? 0 : 0.28,
+                            delay: reduceMotion ? 0 : 0.06 * index,
+                            ease: panelEase,
+                          }}
+                          className={`font-manrope text-base font-medium underline decoration-current underline-offset-4 ${dark ? 'text-gray-0' : 'text-gray-100'}`}
+                        >
+                          {ASSET_CHOICE_LABEL[assetId]}
+                        </motion.a>
+                      ))}
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </div>
           ) : null}
 
           <p className={`font-manrope text-sm leading-5 ${quiet}`}>{DESKTOP_COPY.officialNote}</p>
-        </>
+        </motion.div>
       ) : null}
     </div>
   );

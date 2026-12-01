@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'motion/react';
 
 import { APP_URL } from 'lib/app_urls';
 
@@ -25,15 +26,23 @@ import { CallStage, HeroStage, LessonStage, ShareStage } from './Stages';
 import { SupportAction } from './SupportAction';
 import { useDesktopDownload } from './useDesktopDownload';
 
+const revealEase = [0.22, 1, 0.36, 1] as const;
+
 export const DesktopView = () => {
   const download = useDesktopDownload();
+  const reduceMotion = useReducedMotion();
 
   return (
     <div className="overflow-x-clip bg-gray-0 text-gray-100">
       <section className="relative px-4 pb-24 pt-32 md:px-6 md:pt-40 lg:pb-32 lg:pt-44">
         <div className="pointer-events-none absolute right-[-8rem] top-24 size-[36rem] rounded-full bg-brand-0 blur-3xl" />
         <div className="relative mx-auto grid w-full max-w-[1320px] items-center gap-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12">
-          <div className="flex flex-col items-start gap-8">
+          <motion.div
+            className="flex flex-col items-start gap-8"
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.55, ease: revealEase }}
+          >
             <div className="flex flex-col gap-5">
               <h1 className="font-nevermind max-w-[14ch] text-[2.6rem] font-medium leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[4.5rem]">
                 {DESKTOP_COPY.title}
@@ -43,8 +52,18 @@ export const DesktopView = () => {
               </p>
             </div>
             <DownloadPanel model={download} id="download" />
-          </div>
-          <HeroStage />
+          </motion.div>
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.7,
+              delay: reduceMotion ? 0 : 0.08,
+              ease: revealEase,
+            }}
+          >
+            <HeroStage />
+          </motion.div>
         </div>
       </section>
 
