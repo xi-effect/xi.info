@@ -27,10 +27,21 @@ const ASSET_EXTENSION: Record<DesktopAssetId, 'exe' | 'dmg'> = {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** Архитектура, если она однозначно записана в имени файла сборки. */
+const archTokenInFileName = (fileName: string): 'arm64' | 'x64' | null => {
+  const lower = fileName.toLowerCase();
+  const arm = /(?:^|[^a-z0-9])(?:arm64|aarch64)(?:[^a-z0-9]|$)/.test(lower);
+  const intel = /(?:^|[^a-z0-9])(?:x64|x86_64|amd64)(?:[^a-z0-9]|$)/.test(lower);
+  if (arm === intel) return null;
+  return arm ? 'arm64' : 'x64';
+};
+
+const macAssetForArch = (arch: 'arm64' | 'x64'): DesktopAssetId =>
+  arch === 'arm64' ? 'mac_arm64' : 'mac_x64';
+
 /**
  * Имя файла — только относительное имя внутри каталога desktop.
  * Абсолютные адреса, `..` и чужой origin отклоняются.
- * Платформу выбирает ключ манифеста, имя не переписывается.
  */
 export const toReleaseFileUrl = (assetId: DesktopAssetId, fileName: string): string | null => {
   if (fileName !== fileName.trim()) return null;
@@ -62,11 +73,31 @@ export const parseDesktopRelease = (data: unknown): DesktopRelease | null => {
   if (typeof data.version !== 'string' || !VERSION.test(data.version)) return null;
 
   const assets: DesktopRelease['assets'] = {};
+  const macFiles: { assetId: DesktopAssetId; url: string; arch: 'arm64' | 'x64' | null }[] = [];
+
   for (const assetId of DESKTOP_ASSET_IDS) {
     const fileName = data[assetId];
     if (typeof fileName !== 'string' || fileName.trim() === '') continue;
     const url = toReleaseFileUrl(assetId, fileName);
-    if (url) assets[assetId] = url;
+    if (!url) continue;
+    if (assetId === 'windows_x64') {
+      assets.windows_x64 = url;
+      continue;
+    }
+    macFiles.push({ assetId, url, arch: archTokenInFileName(fileName) });
+  }
+
+  const placed = new Set<string>();
+  for (const file of macFiles) {
+    if (!file.arch) continue;
+    const target = macAssetForArch(file.arch);
+    if (assets[target]) continue;
+    assets[target] = file.url;
+    placed.add(file.url);
+  }
+  for (const file of macFiles) {
+    if (placed.has(file.url) || assets[file.assetId]) continue;
+    assets[file.assetId] = file.url;
   }
 
   if (Object.keys(assets).length === 0) return null;

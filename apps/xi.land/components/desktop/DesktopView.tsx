@@ -22,7 +22,7 @@ import {
 import { DesktopFaq } from './DesktopFaq';
 import { DownloadPanel } from './DownloadPanel';
 import { InstallGuide } from './InstallGuide';
-import { CallStage, HeroStage, LessonStage, ShareStage } from './Stages';
+import { CallStage, HeroStage, LessonStage, RemoteStage, ShareStage } from './Stages';
 import { SupportAction } from './SupportAction';
 import { useDesktopDownload } from './useDesktopDownload';
 
@@ -109,14 +109,43 @@ export const DesktopView = () => {
         <div className="mx-auto grid w-full max-w-[1320px] items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-5 lg:order-2">
             <h2 className="font-nevermind text-3xl font-medium leading-9 tracking-tight sm:text-5xl sm:leading-[1.08]">
-              Покажите ученику экран компьютера
+              Рисуйте поверх экрана во&nbsp;время занятия
             </h2>
             <p className="font-manrope max-w-xl text-lg leading-7 text-gray-70">
-              Показывайте весь экран или отдельное окно с&nbsp;документом, презентацией или
-              программой. При демонстрации всего экрана можно рисовать поверх изображения.
+              Покажите ученику документ, презентацию или другую программу. Во&nbsp;время
+              демонстрации всего экрана можно рисовать поверх него, чтобы выделить важное или что-то
+              объяснить.
+            </p>
+            <p className="font-manrope max-w-xl text-lg leading-7 text-gray-70">
+              Ученик увидит рисунки, даже если участвует в&nbsp;занятии через браузер.
+            </p>
+            <p className="font-manrope text-base font-medium text-gray-100">
+              Для рисования приложение нужно только репетитору.
             </p>
           </div>
           <ShareStage />
+        </div>
+      </section>
+
+      <section className="px-4 py-8 md:px-6 lg:py-16">
+        <div className="mx-auto grid w-full max-w-[1320px] items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="flex flex-col gap-5">
+            <h2 className="font-nevermind text-3xl font-medium leading-9 tracking-tight sm:text-5xl sm:leading-[1.08]">
+              Дайте ученику управлять вашим компьютером
+            </h2>
+            <p className="font-manrope max-w-xl text-lg leading-7 text-gray-70">
+              Во&nbsp;время занятия ученик может работать с&nbsp;программами на&nbsp;вашем
+              компьютере. Он сможет перемещать курсор, нажимать кнопки и&nbsp;вводить текст.
+            </p>
+            <p className="font-manrope max-w-xl text-lg leading-7 text-gray-70">
+              Вы решаете, кому разрешить управление, и&nbsp;можете остановить его в&nbsp;любой
+              момент.
+            </p>
+            <p className="font-manrope text-base font-medium text-gray-100">
+              Приложение нужно репетитору. Ученик управляет из&nbsp;браузера.
+            </p>
+          </div>
+          <RemoteStage />
         </div>
       </section>
 
@@ -136,9 +165,9 @@ export const DesktopView = () => {
             <article className="flex flex-col gap-5 rounded-[28px] bg-gray-5 p-7 md:p-10">
               <h3 className="font-nevermind text-2xl font-medium">В браузере</h3>
               <ul className="flex flex-col gap-3 font-manrope text-base leading-6 text-gray-70">
-                <li>Работает без установки</li>
-                <li>Доска, звонки и материалы</li>
-                <li>Доступ с другого компьютера</li>
+                <li>Занятия без установки</li>
+                <li>Видеосвязь, доска и материалы</li>
+                <li>Просмотр демонстрации с рисунками</li>
               </ul>
               <Link
                 href={APP_URL}
@@ -150,10 +179,10 @@ export const DesktopView = () => {
             <article className="flex flex-col gap-5 rounded-[28px] bg-gray-100 p-7 text-gray-0 md:p-10">
               <h3 className="font-nevermind text-2xl font-medium">В приложении</h3>
               <ul className="flex flex-col gap-3 font-manrope text-base leading-6 text-gray-20">
-                <li>Отдельное окно</li>
+                <li>Отдельное окно sovlium</li>
                 <li>Звонок поверх других программ</li>
-                <li>Демонстрация экрана</li>
-                <li>Рисование при демонстрации всего экрана</li>
+                <li>Рисование поверх демонстрации всего экрана</li>
+                <li>Передача управления компьютером</li>
               </ul>
               <a
                 href="#download"
@@ -163,6 +192,10 @@ export const DesktopView = () => {
               </a>
             </article>
           </div>
+          <p className="max-w-3xl rounded-3xl bg-gray-5 px-6 py-5 font-manrope text-base leading-6 text-gray-80">
+            Для рисования поверх экрана приложение нужно только репетитору. Ученик управляет
+            компьютером из&nbsp;браузера — устанавливать приложение ему не&nbsp;нужно.
+          </p>
         </div>
       </section>
 

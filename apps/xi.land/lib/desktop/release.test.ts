@@ -49,7 +49,7 @@ describe('parseDesktopRelease', () => {
     });
   });
 
-  it('использует имя из ключа как есть, если это безопасное относительное имя', () => {
+  it('кладёт Mac-сборку по архитектуре в имени файла, если ключ манифеста перепутан', () => {
     const release = parseDesktopRelease({
       version: '0.1.1',
       windows_x64: 'Sovlium-Setup-0.1.1.exe',
@@ -59,11 +59,11 @@ describe('parseDesktopRelease', () => {
 
     assert.equal(
       release?.assets.mac_arm64,
-      'https://releases.sovlium.ru/desktop/Sovlium-0.1.1-mac-x64.dmg',
+      'https://releases.sovlium.ru/desktop/Sovlium-0.1.1-mac-arm64.dmg',
     );
     assert.equal(
       release?.assets.mac_x64,
-      'https://releases.sovlium.ru/desktop/Sovlium-0.1.1-mac-arm64.dmg',
+      'https://releases.sovlium.ru/desktop/Sovlium-0.1.1-mac-x64.dmg',
     );
   });
 

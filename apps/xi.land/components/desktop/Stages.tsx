@@ -139,6 +139,30 @@ export const CallStage = () => {
   );
 };
 
+export const RemoteStage = () => (
+  <div className="relative">
+    <AppWindow title="sovlium — экран репетитора" className="w-full">
+      <Shot
+        src="/assets/main/Features/main-features-frames.webp"
+        alt="Экран, который репетитор показывает ученику во время занятия"
+        className="aspect-[16/10]"
+      />
+    </AppWindow>
+    <div
+      className="absolute bottom-5 left-1/2 flex w-[min(100%-2rem,440px)] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-[#111318] px-4 py-3 text-gray-0 shadow-lg"
+      aria-hidden
+    >
+      <span className="inline-flex min-w-0 items-center gap-2 font-manrope text-sm">
+        <span className="size-2 shrink-0 rounded-full bg-[#3dd68c]" />
+        <span className="truncate">Управляет: ученик</span>
+      </span>
+      <span className="shrink-0 rounded-[10px] bg-[#e5484d] px-3 py-2 text-sm font-semibold text-white">
+        Забрать управление
+      </span>
+    </div>
+  </div>
+);
+
 export const ShareStage = () => (
   <div className="relative">
     <AppWindow title="Документ" className="w-full">
