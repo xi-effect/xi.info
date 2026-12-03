@@ -58,6 +58,7 @@ export const defaultFooterSections: Section[] = [
       { link: '/whiteboard', title: 'Онлайн-доска' },
       { link: '/materials', title: 'Материалы' },
       { link: '/payments', title: 'Оплаты' },
+      { link: '/desktop', title: 'Приложение для компьютера' },
     ],
   },
   {

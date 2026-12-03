@@ -72,6 +72,22 @@ export const softwareApplicationJsonLd = {
   ],
 };
 
+export const desktopSoftwareJsonLd = {
+  '@type': 'SoftwareApplication',
+  name: 'sovlium для компьютера',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Windows 10, macOS 12',
+  url: absoluteUrl('/desktop'),
+  downloadUrl: absoluteUrl('/desktop'),
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'RUB',
+  },
+  provider: { '@id': ORGANIZATION_ID },
+  description: getSeoPage('/desktop').description,
+};
+
 export const pricesOffersJsonLd = {
   '@type': 'Product',
   name: 'sovlium',

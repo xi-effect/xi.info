@@ -115,6 +115,15 @@ export const DevicesBlock = () => {
               <span className="lg:hidden">{variant.descriptionMobile}</span>
               <span className="hidden lg:inline">{variant.description}</span>
             </p>
+            {activeTab === 'computer' ? (
+              <Link
+                href="/desktop"
+                className="inline-flex w-fit items-center gap-2 font-manrope text-base font-medium text-neutral-800 underline-offset-4 hover:underline dark:text-neutral-100"
+              >
+                Приложение для компьютера
+                <ArrowRight className="size-4 shrink-0 fill-current" aria-hidden />
+              </Link>
+            ) : null}
           </div>
 
           <div className="lg:col-start-2 lg:row-start-3 lg:self-start">
