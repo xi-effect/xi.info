@@ -142,7 +142,7 @@ export const DesktopView = () => {
               момент.
             </p>
             <p className="font-manrope text-base font-medium text-gray-100">
-              Приложение нужно репетитору. Ученик управляет из&nbsp;браузера.
+              Для удалённого управления приложение нужно и&nbsp;репетитору, и&nbsp;ученику.
             </p>
           </div>
           <RemoteStage />
@@ -193,8 +193,8 @@ export const DesktopView = () => {
             </article>
           </div>
           <p className="max-w-3xl rounded-3xl bg-gray-5 px-6 py-5 font-manrope text-base leading-6 text-gray-80">
-            Для рисования поверх экрана приложение нужно только репетитору. Ученик управляет
-            компьютером из&nbsp;браузера — устанавливать приложение ему не&nbsp;нужно.
+            Для рисования поверх экрана приложение нужно только репетитору. Для удалённого
+            управления — и&nbsp;репетитору, и&nbsp;ученику.
           </p>
         </div>
       </section>
