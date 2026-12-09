@@ -13,6 +13,8 @@ export type JourneyStepT = {
   imageAlt: string;
   /** false — показать imageSrc; иначе нейтральная заглушка */
   imageNeedsShot?: boolean;
+  imageWidth?: number;
+  imageHeight?: number;
   imageClassName?: string;
 };
 
@@ -48,6 +50,8 @@ export type ProductPageContentT = {
   heroImageAlt: string;
   /** false — показать heroImageSrc; иначе нейтральная заглушка */
   heroImageNeedsShot?: boolean;
+  heroImageWidth?: number;
+  heroImageHeight?: number;
   pills: readonly ProductPillT[];
   journeyTitle: string;
   journeySubtitle: string;

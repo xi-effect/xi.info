@@ -4,11 +4,7 @@ import { productPills } from '../product_pills';
 import type { ProductPageContentT } from '../types';
 
 /**
- * Нужные кадры:
- * — страница «Расписание»
- * — форма «Добавить занятие»
- * — карточка занятия
- * — окно переноса
+ * Карточки «Что ещё можно настроить в расписании» всё ещё без своих кадров.
  */
 export const calendarContent: ProductPageContentT = {
   slug: 'calendar',
@@ -17,9 +13,11 @@ export const calendarContent: ProductPageContentT = {
   title: 'Расписание занятий',
   subtitle:
     'В\u00A0sovlium легко назначить, перенести или\u00A0отменить занятие, если нужно. Все участники получают напоминания о\u00A0занятиях.',
-  heroImageSrc: '/assets/main/Devices/main-devices-desktop.webp',
-  heroImageAlt: 'Расписание и карточка занятия в sovlium',
-  heroImageNeedsShot: true,
+  heroImageSrc: '/assets/calendar/calendar-hero.webp',
+  heroImageAlt: 'Расписание, карточка занятия и форма добавления',
+  heroImageNeedsShot: false,
+  heroImageWidth: 1199,
+  heroImageHeight: 1011,
   pills: productPills('rooms', 'conference', 'notifications', 'payments'),
   journeyTitle: 'Как назначить занятие',
   journeySubtitle: 'В\u00A0общем расписании или\u00A0расписании конкретного кабинета',
@@ -29,39 +27,47 @@ export const calendarContent: ProductPageContentT = {
       title: 'Откройте общее расписание или\u00A0расписание кабинета',
       description:
         'Общее расписание показывает ваши занятия у\u00A0всех учеников. Вкладка «Расписание» в\u00A0кабинете — только занятия с\u00A0этим учеником или\u00A0группой.',
-      imageSrc: '/assets/main/Devices/main-devices-desktop.webp',
-      imageAlt: 'Расписание репетитора',
-      imageNeedsShot: true,
-      imageClassName: 'object-cover object-[center_38%]',
+      imageSrc: '/assets/calendar/calendar-empty.webp',
+      imageAlt: 'Пустое расписание: на выбранные дни занятий нет',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'create',
       title: 'Создайте занятие',
       description: 'Добавьте пару слов о\u00A0занятии, настройте время и\u00A0режим повторов.',
-      imageSrc: '/assets/main/Hero/main-hero-timer.webp',
-      imageAlt: 'Создание занятия',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-center p-6',
+      imageSrc: '/assets/calendar/calendar-create-lesson.webp',
+      imageAlt: 'Форма создания занятия и карточка в расписании',
+      imageNeedsShot: false,
+      imageWidth: 1223,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'remind',
       title: 'Ученик получит напоминание',
       description:
         'Платформа sovlium сама уведомляет учеников о\u00A0новых занятиях или\u00A0переменах в\u00A0расписании. Отдельно писать каждому больше не\u00A0нужно.',
-      imageSrc: '/assets/main/Devices/main-devices-tablet.webp',
-      imageAlt: 'Напоминание о занятии',
-      imageNeedsShot: true,
-      imageClassName: 'object-cover object-center',
+      imageSrc: '/assets/calendar/calendar-reminder.webp',
+      imageAlt: 'Уведомление ученика о новом занятии',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'card',
       title: 'Начать видеозвонок можно прямо из\u00A0карточки занятия',
       description:
         'Не\u00A0нужно копировать отдельные ссылки на\u00A0видеозвонок, материалы и доску — всё уже под\u00A0рукой.',
-      imageSrc: '/assets/main/Hero/main-hero-lesson-card.webp',
-      imageAlt: 'Карточка занятия с кнопкой начать',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-center p-8',
+      imageSrc: '/assets/calendar/calendar-lesson-card.webp',
+      imageAlt: 'Карточка занятия с кнопками начать и перенести',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
   ],
   highlightsTitle: 'Что ещё можно настроить в\u00A0расписании',

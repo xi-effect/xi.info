@@ -4,11 +4,7 @@ import { productPills } from '../product_pills';
 import type { ProductPageContentT } from '../types';
 
 /**
- * Нужные кадры из продукта (когда будут):
- * — список кабинетов
- * — окно «Индивидуальные приглашения»
- * — шапка кабинета с вкладками
- * — создание группы
+ * Карточки «Особенности кабинетов» всё ещё без своих кадров.
  */
 export const classroomsContent: ProductPageContentT = {
   slug: 'classrooms',
@@ -17,9 +13,11 @@ export const classroomsContent: ProductPageContentT = {
     'Как репетитору проводить онлайн-занятия, вести расписание и хранить историю оплат в кабинетах sovlium',
   title: 'Кабинет для одного ученика или\u00A0целой группы',
   subtitle: 'Храните расписание, учебные материалы и\u00A0историю оплат в\u00A0одном пространстве.',
-  heroImageSrc: '/assets/main/Devices/main-devices-desktop.webp',
-  heroImageAlt: 'Рабочий стол репетитора в платформе sovlium',
-  heroImageNeedsShot: true,
+  heroImageSrc: '/assets/classrooms/classrooms-hero.webp',
+  heroImageAlt: 'Кабинет ученика: занятие, видеозвонок и статус обучения',
+  heroImageNeedsShot: false,
+  heroImageWidth: 1200,
+  heroImageHeight: 1012,
   pills: productPills('calendar', 'materials', 'payments', 'conference'),
   journeyTitle: 'Кабинеты в\u00A0sovlium',
   journeySubtitle: 'Рассказываем о\u00A0полезных функциях',
@@ -29,40 +27,48 @@ export const classroomsContent: ProductPageContentT = {
       title: 'Легко создавайте кабинеты',
       description:
         'Отправьте ученику ссылку-приглашение — любым удобным способом. Когда ученик зарегистрируется по\u00A0ссылке, он появится в\u00A0вашем списке.',
-      imageSrc: '/assets/main/Devices/main-devices-desktop.webp',
-      imageAlt: 'Список кабинетов в sovlium',
-      imageNeedsShot: true,
-      imageClassName: 'object-cover object-[center_38%]',
+      imageSrc: '/assets/classrooms/classrooms-create.webp',
+      imageAlt: 'Окно приглашения ученика в кабинет',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'invite',
       title: 'Управляйте кабинетами в\u00A0пару кликов',
       description:
         'Вы можете менять описание и\u00A0название кабинета, ставить занятия на паузу и\u00A0возобновлять их — все данные в\u00A0кабинете сохранятся.',
-      imageSrc: '/assets/main/Hero/main-hero-lesson-card.webp',
-      imageAlt: 'Приглашение ученика в кабинет',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-center p-8',
+      imageSrc: '/assets/classrooms/classrooms-manage.webp',
+      imageAlt: 'Меню кабинета: статус, переименование и удаление',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'tabs',
       title: 'Храните в\u00A0кабинете всё, что угодно',
       description:
         'Расписание, история оплат, онлайн-доски, файлы и\u00A0заметки всегда на\u00A0своём месте.',
-      imageSrc: '/assets/main/Messages/messages-dashboard.webp',
+      imageSrc: '/assets/classrooms/classrooms-library.webp',
       imageAlt: 'Вкладки кабинета: сводка, материалы, расписание, оплаты',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-right',
+      imageNeedsShot: false,
+      imageWidth: 1223,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'start',
       title: 'Начинайте занятия прямо из\u00A0кабинета',
       description:
         'Нажмите «Начать» в\u00A0карточке занятия — так вы быстро перейдёте к\u00A0видеозвонку. Перед видеозвонком можно будет проверить камеру и\u00A0микрофон.',
-      imageSrc: '/assets/main/Hero/main-hero-1-1200w.webp',
-      imageAlt: 'Начало занятия из кабинета',
-      imageNeedsShot: true,
-      imageClassName: 'object-cover object-center',
+      imageSrc: '/assets/classrooms/classrooms-start-lesson.webp',
+      imageAlt: 'Кнопка «Начать занятие» в карточке занятия',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
   ],
   highlightsTitle: 'Особенности кабинетов',

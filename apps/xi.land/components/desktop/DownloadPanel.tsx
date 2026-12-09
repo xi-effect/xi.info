@@ -208,7 +208,11 @@ export const DownloadPanel = ({ model, id, tone = 'light' }: DownloadPanelProps)
             </div>
           ) : null}
 
-          <p className={`font-manrope text-sm leading-5 ${quiet}`}>{DESKTOP_COPY.officialNote}</p>
+          <p className={`font-manrope text-sm leading-5 ${quiet}`}>
+            {DESKTOP_COPY.officialNote[0]}
+            <br />
+            {DESKTOP_COPY.officialNote[1]}
+          </p>
         </motion.div>
       ) : null}
     </div>

@@ -4,11 +4,8 @@ import { productPills } from '../product_pills';
 import type { ProductPageContentT } from '../types';
 
 /**
- * Нужные кадры / запись экрана:
- * — prejoin (камера, микрофон)
- * — сетка видео + нижняя панель
- * — чат и «поднять руку»
- * — доска в звонке + compact-режим
+ * Нет кадров для шагов «Управляйте видеозвонком» и «Объясняйте материал на доске»
+ * и для карточек «Что есть в видеозвонке».
  */
 export const callsContent: ProductPageContentT = {
   slug: 'calls',
@@ -17,9 +14,11 @@ export const callsContent: ProductPageContentT = {
   title: 'Как проводить онлайн-занятия в\u00A0sovlium',
   subtitle:
     'Видеозвонок — часть рабочей среды в\u00A0sovlium. Он настроен специально для\u00A0репетиторов.',
-  heroImageSrc: '/assets/main/Hero/main-hero-1-1200w.webp',
-  heroImageAlt: 'Видеозвонок и онлайн-доска в sovlium',
-  heroImageNeedsShot: true,
+  heroImageSrc: '/assets/calls/calls-hero.webp',
+  heroImageAlt: 'Видеозвонок, онлайн-доска и чат занятия',
+  heroImageNeedsShot: false,
+  heroImageWidth: 1200,
+  heroImageHeight: 1012,
   pills: productPills('whiteboard', 'rooms', 'calendar', 'materials'),
   journeyTitle: 'Как начать и\u00A0провести занятие',
   journeySubtitle: 'От кнопки в\u00A0кабинете до\u00A0онлайн-доски — всё на\u00A0одной платформе',
@@ -29,20 +28,24 @@ export const callsContent: ProductPageContentT = {
       title: 'Начните занятие из\u00A0кабинета',
       description:
         'Репетитор нажимает «Начать занятие» в карточке, и\u00A0ученики могут присоединиться к\u00A0видеозвонку.',
-      imageSrc: '/assets/main/Hero/main-hero-tutor.webp',
-      imageAlt: 'Кнопка Начать занятие',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-center p-10',
+      imageSrc: '/assets/calls/calls-start-lesson.webp',
+      imageAlt: 'Кнопка «Начать занятие» в карточке занятия',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'prejoin',
       title: 'Настройте камеру и\u00A0звук',
       description:
         'В\u00A0sovlium можно размыть фон, отразить изображение и\u00A0улучшить микрофон, чтобы вас было лучше слышно.',
-      imageSrc: '/assets/main/Hero/main-hero-student.webp',
-      imageAlt: 'Экран ожидания перед занятием',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-center p-10',
+      imageSrc: '/assets/calls/calls-camera-audio.webp',
+      imageAlt: 'Экран настройки камеры и микрофона перед занятием',
+      imageNeedsShot: false,
+      imageWidth: 1226,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'live',

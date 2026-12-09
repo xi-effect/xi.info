@@ -42,19 +42,21 @@ export const JourneySteps = ({ title, subtitle, steps }: JourneyStepsPropsT) => 
                 transition={{ duration: 0.5, ease: 'easeOut', delay: reduceMotion ? 0 : 0.05 }}
               >
                 <div className={imageOnRight ? 'lg:order-1' : 'lg:order-2'}>
-                  <div className="relative isolate min-h-72 w-full overflow-hidden rounded-3xl bg-gray-5 lg:min-h-[340px]">
-                    {step.imageNeedsShot === false ? (
-                      <Image
-                        src={step.imageSrc}
-                        alt={step.imageAlt}
-                        fill
-                        sizes="(max-width: 1024px) min(100vw - 2rem, 720px), 610px"
-                        className={step.imageClassName ?? 'object-cover object-center'}
-                      />
-                    ) : (
+                  {step.imageNeedsShot === false ? (
+                    <Image
+                      src={step.imageSrc}
+                      alt={step.imageAlt}
+                      width={step.imageWidth ?? 1200}
+                      height={step.imageHeight ?? 800}
+                      sizes="(max-width: 1024px) min(100vw - 2rem, 720px), 610px"
+                      className="h-auto w-full rounded-3xl"
+                      style={{ width: '100%', height: 'auto' }}
+                    />
+                  ) : (
+                    <div className="relative isolate min-h-72 w-full overflow-hidden rounded-3xl bg-gray-5 lg:min-h-[340px]">
                       <ShotPlaceholder className="min-h-72 rounded-none bg-transparent lg:min-h-[340px]" />
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
 
                 <div

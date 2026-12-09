@@ -4,11 +4,7 @@ import { productPills } from '../product_pills';
 import type { ProductPageContentT } from '../types';
 
 /**
- * Нужные кадры:
- * — пустая доска с тулбаром
- * — PDF на доске
- * — аудиоплеер на доске
- * — выбор доски из звонка
+ * Есть кадр только для шага «Доски хранятся в разделе «Материалы»».
  */
 export const whiteboardContent: ProductPageContentT = {
   slug: 'whiteboard',
@@ -28,10 +24,12 @@ export const whiteboardContent: ProductPageContentT = {
       id: 'prepare',
       title: 'Доски хранятся в\u00A0разделе «Материалы»',
       description: 'Вы можете подготовить доску заранее или\u00A0создать новую.',
-      imageSrc: '/assets/main/Features/main-features-frames.webp',
-      imageAlt: 'Подготовка доски до занятия',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-bottom',
+      imageSrc: '/assets/whiteboard/whiteboard-materials.webp',
+      imageAlt: 'Доски в разделе «Материалы» и кнопка «Создать доску»',
+      imageNeedsShot: false,
+      imageWidth: 1223,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'files',

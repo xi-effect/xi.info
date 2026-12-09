@@ -193,8 +193,9 @@ export const DesktopView = () => {
             </article>
           </div>
           <p className="max-w-3xl rounded-3xl bg-gray-5 px-6 py-5 font-manrope text-base leading-6 text-gray-80">
-            Для рисования поверх экрана приложение нужно только репетитору. Для удалённого
-            управления — и&nbsp;репетитору, и&nbsp;ученику.
+            Для рисования поверх экрана приложение нужно только репетитору.
+            <br />
+            Для удалённого управления — и&nbsp;репетитору, и&nbsp;ученику.
           </p>
         </div>
       </section>
