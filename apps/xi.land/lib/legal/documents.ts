@@ -1,3 +1,5 @@
+import { getOfferSeoDescription, getPaymentSeoDescription } from 'lib/pricing/model';
+
 export type LegalDocumentT = {
   href: string;
   title: string;
@@ -13,14 +15,12 @@ export const LEGAL_DOCUMENTS: LegalDocumentT[] = [
   {
     href: '/legal/offer',
     title: 'Оферта',
-    description:
-      'Условия оплаты тарифа Про за 30 или 360 дней, предоставления доступа к сервису sovlium, отмены подписки и возврата.',
+    description: getOfferSeoDescription(),
   },
   {
     href: '/legal/payment-refund',
     title: 'Оплата и возврат',
-    description:
-      'Способы оплаты, периоды подписки 30 и 360 дней, порядок предоставления доступа к тарифу, отмена подписки и возврат.',
+    description: getPaymentSeoDescription(),
   },
   {
     href: '/legal/privacy',

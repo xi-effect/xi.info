@@ -1,3 +1,9 @@
+import {
+  getOfferSeoDescription,
+  getPaymentSeoDescription,
+  getPricesSeoDescription,
+} from 'lib/pricing/model';
+
 export type SeoPageConfigT = {
   path: string;
   title: string;
@@ -73,10 +79,9 @@ export const SEO_PAGES = {
   '/prices': {
     path: '/prices',
     title: 'Тарифы sovlium',
-    description:
-      'Бесплатный тариф и тариф Про для репетиторов: лимиты кабинетов и видеозвонков, загрузка изображений до 1 МБ на Базовом и до 5 МБ на Про. За год платите за 10 месяцев и получаете 12.',
+    description: getPricesSeoDescription(),
     index: true,
-    lastmod: '2026-10-22',
+    lastmod: '2026-12-10',
   },
   '/roadmap': {
     path: '/roadmap',
@@ -127,18 +132,16 @@ export const SEO_PAGES = {
   '/legal/offer': {
     path: '/legal/offer',
     title: 'Оферта на доступ к сервису sovlium',
-    description:
-      'Условия оплаты тарифа Про за 30 или 360 дней, предоставления доступа к сервису sovlium, отмены подписки и возврата.',
+    description: getOfferSeoDescription(),
     index: true,
-    lastmod: '2026-09-29',
+    lastmod: '2026-12-10',
   },
   '/legal/payment-refund': {
     path: '/legal/payment-refund',
     title: 'Оплата и возврат — sovlium',
-    description:
-      'Способы оплаты, периоды подписки 30 и 360 дней, порядок предоставления доступа к тарифу sovlium, отмена подписки и возврат.',
+    description: getPaymentSeoDescription(),
     index: true,
-    lastmod: '2026-09-29',
+    lastmod: '2026-12-10',
   },
   '/legal/requisites': {
     path: '/legal/requisites',

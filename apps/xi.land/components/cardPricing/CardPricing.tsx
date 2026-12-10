@@ -1,32 +1,81 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@xipkg/button';
-import { SwitcherAnimate } from '@xipkg/switcher-animate';
 import { cn, useMediaQuery } from '@xipkg/utils';
 import { Check } from '@xipkg/icons';
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-} from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
+import { trackMetrikaGoal } from 'lib/analytics';
 import { SIGNUP_URL, getSubscribeProUrl } from 'lib/app_urls';
+import { PRO_PERIODS, type ProPeriodDaysT } from 'lib/pricing/config';
+import { formatRub, getProPeriodQuote } from 'lib/pricing/model';
+
+import { useCampaign } from '../campaign/CampaignProvider';
+import { SnowflakeMark } from '../campaign/SnowflakeMark';
 import type { CardPricingPropsT, PlanFeatureT } from './dataForPricing';
-import { PRO_YEARLY_DISCOUNT_PERCENT } from './dataForPricing';
 
-const formatPrice = (price: number) => `${price.toLocaleString('ru-RU')} ₽`;
+const MorphingPrice = ({
+  value,
+  className,
+  reduceMotion,
+}: {
+  value: number;
+  className: string;
+  reduceMotion: boolean | null;
+}) => {
+  const [displayed, setDisplayed] = useState(value);
+  const displayedRef = useRef(value);
 
-const BILLING_TABS = [
-  { id: 'month', label: '30 дней' },
-  { id: 'year', label: `Год −${PRO_YEARLY_DISCOUNT_PERCENT}%` },
-] as const;
+  useEffect(() => {
+    const from = displayedRef.current;
+    if (from === value) return;
 
-const BILLING_SWITCHER_LAYOUT_ID = 'pricing-pro-billing';
+    const finish = () => {
+      displayedRef.current = value;
+      setDisplayed(value);
+    };
+
+    if (reduceMotion) {
+      finish();
+      return;
+    }
+
+    const start = performance.now();
+    let frame = 0;
+    let stopped = false;
+    const tick = (now: number) => {
+      if (stopped) return;
+      const progress = Math.min(1, (now - start) / 420);
+      const eased = 1 - (1 - progress) ** 3;
+      const next = Math.round(from + (value - from) * eased);
+      displayedRef.current = next;
+      setDisplayed(next);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    const timer = window.setTimeout(() => {
+      if (stopped) return;
+      cancelAnimationFrame(frame);
+      finish();
+    }, 440);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [reduceMotion, value]);
+
+  return <span className={cn('inline-block', className)}>{formatRub(displayed)}</span>;
+};
+
+const MorphingText = ({ text, className }: { text: string; className?: string }) => (
+  <span key={text} className={cn('land-swap-in whitespace-nowrap', className)}>
+    {text}
+  </span>
+);
 
 const SoonBadge = ({ highlight }: { highlight: boolean }) => (
   <span
@@ -49,127 +98,115 @@ const FeatureItem = ({ feature, highlight }: { feature: PlanFeatureT; highlight:
   </li>
 );
 
-type BillingPeriodT = 'month' | 'year';
-
-const PRICE_MORPH_TRANSITION = {
-  type: 'spring' as const,
-  stiffness: 320,
-  damping: 34,
-  mass: 0.8,
-};
-
-const MorphingPrice = ({
-  value,
-  className,
-  reduceMotion,
-}: {
-  value: number;
-  className: string;
-  reduceMotion: boolean | null;
-}) => {
-  const motionValue = useMotionValue(value);
-  const [displayed, setDisplayed] = useState(() => formatPrice(value));
-
-  useMotionValueEvent(motionValue, 'change', (latest) => {
-    setDisplayed(formatPrice(Math.round(latest)));
-  });
-
-  useEffect(() => {
-    if (reduceMotion) {
-      motionValue.set(value);
-      setDisplayed(formatPrice(value));
-      return;
-    }
-
-    const controls = animate(motionValue, value, PRICE_MORPH_TRANSITION);
-    return () => controls.stop();
-  }, [motionValue, reduceMotion, value]);
-
-  return (
-    <motion.span layout="size" transition={PRICE_MORPH_TRANSITION} className={className}>
-      {displayed}
-    </motion.span>
-  );
-};
-
-const MorphingText = ({
-  text,
-  className,
-  reduceMotion,
-}: {
-  text: string;
-  className: string;
-  reduceMotion: boolean | null;
-}) => (
-  <span className={cn('relative inline-grid', className)}>
-    <AnimatePresence initial={false} mode="wait">
-      <motion.span
-        key={text}
-        initial={reduceMotion ? false : { opacity: 0, y: 8, filter: 'blur(6px)' }}
-        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        exit={reduceMotion ? undefined : { opacity: 0, y: -8, filter: 'blur(6px)' }}
-        transition={{ duration: reduceMotion ? 0 : 0.22, ease: 'easeOut' }}
-        className="col-start-1 row-start-1"
-      >
-        {text}
-      </motion.span>
-    </AnimatePresence>
-  </span>
-);
-
-const BillingToggle = ({
+const PeriodSwitcher = ({
   value,
   onChange,
+  reduceMotion,
 }: {
-  value: BillingPeriodT;
-  onChange: (next: BillingPeriodT) => void;
+  value: ProPeriodDaysT;
+  onChange: (next: ProPeriodDaysT) => void;
+  reduceMotion: boolean | null;
 }) => (
-  <SwitcherAnimate
-    layoutId={BILLING_SWITCHER_LAYOUT_ID}
-    tabs={[...BILLING_TABS]}
-    activeTab={value}
-    onChange={(tabId) => onChange(tabId as BillingPeriodT)}
-    className="mb-4 h-9 w-full gap-0.5 rounded-[10px] bg-brand-100 p-1"
-    tabClassName={cn(
-      'h-7 flex-1 rounded-lg px-2 py-1 text-s-base font-medium',
-      'data-[state=inactive]:text-brand-0 data-[state=inactive]:hover:text-brand-0',
-      'data-[state=active]:text-brand-100 data-[state=active]:hover:text-brand-100',
-    )}
-    indicatorClassName="rounded-lg border-0 bg-brand-0 shadow-sm"
-  />
+  <div
+    role="radiogroup"
+    aria-label="Период подписки"
+    className="grid h-14 grid-cols-4 gap-1 rounded-2xl bg-brand-100 p-1.5"
+  >
+    {PRO_PERIODS.map((period) => {
+      const selected = value === period.days;
+
+      return (
+        <button
+          key={period.days}
+          type="button"
+          role="radio"
+          aria-checked={selected}
+          onClick={() => onChange(period.days)}
+          className={cn(
+            'relative rounded-xl border-0 bg-transparent px-1 text-[13px] leading-none font-semibold whitespace-nowrap sm:text-m-base',
+            selected ? 'text-brand-100' : 'text-brand-0 hover:bg-brand-0/15',
+          )}
+        >
+          {selected ? (
+            <motion.span
+              inherit={false}
+              layoutId="pricing-pro-period"
+              className="absolute inset-0 rounded-xl bg-brand-0 shadow-sm"
+              transition={
+                reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.28, bounce: 0.12 }
+              }
+            />
+          ) : null}
+          <span className="relative z-10">{period.days} дней</span>
+        </button>
+      );
+    })}
+  </div>
 );
 
 export const CardPricing = ({
+  id,
   name,
   highlight = false,
   description = '',
   price,
-  billing = '',
   caption = '',
-  yearly,
   features = [],
   btn_name,
   href = SIGNUP_URL,
   onClickBtn,
   appearIndex = 0,
-}: CardPricingPropsT & { appearIndex?: number }) => {
+  periodDays: controlledPeriod,
+  onPeriodChange,
+}: CardPricingPropsT & {
+  appearIndex?: number;
+  periodDays?: ProPeriodDaysT;
+  onPeriodChange?: (next: ProPeriodDaysT) => void;
+}) => {
   const reduceMotion = useReducedMotion();
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
-  const [billingPeriod, setBillingPeriod] = useState<BillingPeriodT>('month');
+  const campaign = useCampaign();
+  const isPro = id === 'pro';
+  const [uncontrolledPeriod, setUncontrolledPeriod] = useState<ProPeriodDaysT>(90);
+  const periodDays = controlledPeriod ?? uncontrolledPeriod;
+  const quote = isPro ? getProPeriodQuote(periodDays, campaign.active) : null;
 
-  const isYearly = Boolean(yearly) && billingPeriod === 'year';
-  const displayedPrice = isYearly && yearly ? yearly.price : price;
-  const displayedBilling = isYearly && yearly ? yearly.billing : billing;
-  const displayedCaption = isYearly && yearly ? yearly.caption : caption;
-  const buttonHref = yearly ? getSubscribeProUrl(billingPeriod) : href;
+  const selectPeriod = (next: ProPeriodDaysT) => {
+    if (next === periodDays) return;
+    onPeriodChange?.(next);
+    if (controlledPeriod === undefined) setUncontrolledPeriod(next);
+    const nextQuote = getProPeriodQuote(next, campaign.active);
+    trackMetrikaGoal('pro_period_select', {
+      period_days: nextQuote.days,
+      price: nextQuote.price,
+      campaign_active: campaign.active,
+      campaign_id: campaign.id,
+    });
+  };
+
+  const buttonHref = quote ? getSubscribeProUrl(quote.appPeriod) : href;
   const isExternal = buttonHref.startsWith('http://') || buttonHref.startsWith('https://');
+
+  const trackCheckout = () => {
+    if (!quote) return;
+    trackMetrikaGoal('pro_checkout_click', {
+      period_days: quote.days,
+      price: quote.price,
+      campaign_active: campaign.active,
+      campaign_id: campaign.id,
+    });
+  };
 
   return (
     <motion.article
       initial={reduceMotion ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      whileHover={reduceMotion || !canHover ? undefined : { y: -8 }}
+      viewport={{ once: true, amount: 0.2 }}
+      whileHover={
+        reduceMotion || !canHover
+          ? undefined
+          : { y: -8, transition: { type: 'spring', stiffness: 420, damping: 28, delay: 0 } }
+      }
       transition={{
         type: 'spring',
         stiffness: 380,
@@ -177,12 +214,21 @@ export const CardPricing = ({
         delay: reduceMotion ? 0 : 0.1 * appearIndex,
       }}
       className={cn(
-        'relative flex h-full w-full min-w-0 flex-col rounded-[28px] border p-5 sm:rounded-4xl sm:p-6 md:row-span-7 md:grid md:grid-rows-subgrid md:gap-0 md:p-8',
+        'relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[28px] border p-5 sm:rounded-4xl sm:p-6 md:row-span-6 md:grid md:grid-rows-subgrid',
         highlight
           ? 'border-brand-80 bg-brand-80 text-brand-0 shadow-[0px_24px_60px_rgba(69,84,201,0.28)]'
           : 'border-gray-10 bg-gray-0 text-gray-100 shadow-[0px_8px_32px_rgba(17,24,39,0.06)]',
+        highlight && campaign.decorations && 'ring-1 ring-brand-0/35',
       )}
     >
+      {highlight && campaign.decorations ? (
+        <SnowflakeMark
+          shape={0}
+          color="white"
+          className="pointer-events-none absolute -top-2 -right-2 size-16 opacity-40 sm:size-20"
+        />
+      ) : null}
+
       <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
         <h2
           className={cn(
@@ -192,89 +238,75 @@ export const CardPricing = ({
         >
           {name}
         </h2>
-        {highlight ? (
-          <span className="inline-flex max-w-full rounded-full bg-brand-0 px-2.5 py-1 text-center text-xs-base font-semibold text-brand-100 sm:px-3">
-            Для регулярной работы
-          </span>
-        ) : (
-          <span className="inline-flex rounded-full bg-gray-5 px-2.5 py-1 text-xs-base font-semibold text-gray-80 sm:px-3">
-            Бесплатно
-          </span>
-        )}
       </div>
 
       <p
         className={cn(
-          'mt-4 text-pretty text-m-base leading-6 sm:text-l-base sm:leading-7',
-          highlight ? 'text-brand-20' : 'text-gray-80',
+          'mt-2 text-pretty text-m-base leading-6',
+          highlight ? 'text-brand-0/90' : 'text-gray-80',
         )}
       >
         {description}
       </p>
 
-      <div className="mt-5 sm:mt-6">
-        {yearly ? (
-          <BillingToggle value={billingPeriod} onChange={setBillingPeriod} />
-        ) : (
-          <div className="mb-4 hidden h-9 md:block" aria-hidden />
-        )}
-        <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
+      {quote ? (
+        <div className="mt-4">
+          <PeriodSwitcher value={periodDays} onChange={selectPeriod} reduceMotion={reduceMotion} />
+        </div>
+      ) : (
+        <div className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-brand-0 px-4 text-center text-l-base font-medium text-brand-100">
+          Бесплатно и навсегда
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-col md:h-full" aria-live="polite">
+        {!quote && caption ? (
+          <p className="text-pretty text-s-base leading-5 text-gray-60">{caption}</p>
+        ) : null}
+        {quote ? (
+          <div className="flex h-8 items-baseline gap-2">
+            {quote.showDiscount ? (
+              <>
+                <MorphingPrice
+                  value={quote.listPrice}
+                  reduceMotion={reduceMotion}
+                  className="land-swap-in text-m-base leading-6 text-brand-0/90 line-through tabular-nums"
+                />
+                <MorphingText
+                  text={`−${quote.discountPercent}%`}
+                  className="text-m-base leading-6 font-semibold text-brand-0 tabular-nums"
+                />
+              </>
+            ) : (
+              <span className="text-m-base leading-6 whitespace-nowrap text-brand-0/80">
+                стандартная стоимость
+              </span>
+            )}
+          </div>
+        ) : null}
+
+        <div
+          className={cn(
+            'flex flex-nowrap items-end gap-x-2',
+            quote ? 'mt-1 md:mt-auto' : 'mt-3 md:mt-auto',
+          )}
+        >
           <MorphingPrice
-            value={displayedPrice}
+            value={quote ? quote.price : price}
             reduceMotion={reduceMotion}
             className={cn(
-              'inline-block text-[32px] leading-none font-semibold tracking-tight tabular-nums sm:text-[44px] lg:text-[52px]',
+              'inline-block text-[32px] leading-none font-semibold tracking-tight tabular-nums sm:text-[44px]',
               highlight ? 'text-brand-0' : 'text-gray-100',
             )}
           />
-          <MorphingText
-            text={displayedBilling}
-            reduceMotion={reduceMotion}
-            className={cn(
-              'mb-0.5 text-s-base sm:mb-1.5 sm:text-m-base',
-              highlight ? 'text-brand-20' : 'text-gray-60',
-            )}
-          />
+          {quote ? (
+            <MorphingText
+              text={`за ${quote.days} дней`}
+              className="mb-1 text-m-base text-brand-0/90"
+            />
+          ) : null}
         </div>
-        {yearly ? (
-          <p
-            className={cn(
-              'mt-2 min-h-5 text-pretty text-s-base leading-5',
-              highlight ? 'text-brand-20' : 'text-gray-60',
-            )}
-          >
-            <AnimatePresence initial={false}>
-              {isYearly ? (
-                <motion.span
-                  key={yearly.equivalentLabel}
-                  initial={reduceMotion ? false : { opacity: 0, y: 6, filter: 'blur(4px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -6, filter: 'blur(4px)' }}
-                  transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
-                  className="block"
-                >
-                  {yearly.equivalentLabel}
-                </motion.span>
-              ) : null}
-            </AnimatePresence>
-          </p>
-        ) : null}
       </div>
-
-      <p
-        className={cn(
-          'mt-3 min-h-10 text-pretty text-s-base leading-5',
-          highlight ? 'text-brand-20' : 'text-gray-60',
-        )}
-      >
-        <MorphingText
-          text={
-            displayedCaption || 'Без подписки и автосписаний. Банковская карта\u00A0не\u00A0нужна'
-          }
-          reduceMotion={reduceMotion}
-          className="block"
-        />
-      </p>
 
       <Button
         asChild={!onClickBtn}
@@ -282,7 +314,7 @@ export const CardPricing = ({
         variant={highlight ? 'ghost' : 'primary'}
         onClick={onClickBtn}
         className={cn(
-          'mt-6 h-auto min-h-12 w-full self-start rounded-2xl py-3 text-base font-medium sm:h-14 sm:py-0 sm:text-l-base',
+          'mt-8 h-auto min-h-12 w-full self-start rounded-2xl py-3 text-base font-medium sm:h-12 sm:py-0 sm:text-m-base',
           !reduceMotion &&
             'max-md:active:scale-[0.99] md:transition-transform md:duration-200 md:hover:scale-[1.015] md:active:scale-[0.99]',
           highlight
@@ -293,33 +325,40 @@ export const CardPricing = ({
         {onClickBtn ? (
           btn_name
         ) : isExternal ? (
-          <a href={buttonHref} className="inline-flex h-full w-full items-center justify-center">
+          <a
+            href={buttonHref}
+            onClick={trackCheckout}
+            className="inline-flex h-full w-full items-center justify-center"
+          >
             {btn_name}
           </a>
         ) : (
-          <Link href={buttonHref} className="inline-flex h-full w-full items-center justify-center">
+          <Link
+            href={buttonHref}
+            onClick={trackCheckout}
+            className="inline-flex h-full w-full items-center justify-center"
+          >
             {btn_name}
           </Link>
         )}
       </Button>
 
-      <div
-        className={cn(
-          'mt-8 mb-5 h-px w-full self-start',
-          highlight ? 'bg-brand-0/40' : 'bg-gray-10',
-        )}
-      />
-
       <div className="flex min-w-0 flex-col gap-3">
+        <div
+          className={cn(
+            'mt-5 mb-4 h-px w-full self-start',
+            highlight ? 'bg-brand-0/40' : 'bg-gray-10',
+          )}
+        />
         <span
           className={cn(
             'text-xs-base font-semibold tracking-[0.08em] uppercase',
-            highlight ? 'text-brand-20' : 'text-gray-50',
+            highlight ? 'text-brand-0/80' : 'text-gray-50',
           )}
         >
           Что входит
         </span>
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2.5">
           {features.map((feature) => (
             <FeatureItem key={feature.text} feature={feature} highlight={highlight} />
           ))}
