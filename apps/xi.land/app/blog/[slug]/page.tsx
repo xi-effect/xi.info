@@ -13,6 +13,8 @@ type BlogPostPageProps = {
 
 const loadBlogPostContent = (slug: string) => {
   switch (slug) {
+    case 'sovlium-dlya-kompyutera':
+      return import('../../../markdown/blog/sovlium-dlya-kompyutera.mdx');
     case 'sovlium-zavershenie-testirovaniya-2026':
       return import('../../../markdown/blog/sovlium-zavershenie-testirovaniya-2026.mdx');
     case 'pochti-god-s-sovlium':

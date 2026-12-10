@@ -176,7 +176,7 @@ export const SEO_PAGES = {
     description:
       'sovlium для Windows и macOS. Проводите занятия в отдельном приложении: доска, видеосвязь и материалы. Скачайте бета-версию для компьютера.',
     index: true,
-    lastmod: '2026-11-29',
+    lastmod: '2026-12-11',
   },
 } as const satisfies Record<string, SeoPageConfigT>;
 

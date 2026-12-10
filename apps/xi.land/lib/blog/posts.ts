@@ -10,6 +10,16 @@ export type BlogPostT = {
 
 export const blogPosts: readonly BlogPostT[] = [
   {
+    slug: 'sovlium-dlya-kompyutera',
+    title: 'sovlium теперь и на компьютере. И дело не только в отдельном окне',
+    description:
+      'У sovlium появилось приложение для Windows и macOS. В нём можно оставить звонок поверх окон, рисовать на своём экране и дать ученику поработать с программой на вашем компьютере.',
+    date: '2026-12-11',
+    category: 'Новости sovlium',
+    tags: ['sovlium', 'репетиторы', 'приложение', 'Windows', 'macOS'],
+    index: true,
+  },
+  {
     slug: 'sovlium-zavershenie-testirovaniya-2026',
     title: 'Завершаем тестирование sovlium: что изменится для пользователей',
     description:
