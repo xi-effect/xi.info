@@ -84,6 +84,40 @@
   .animate-messages-shield-ring {
     animation: messages-shield-ring 3.2s ease-in-out infinite;
   }
+
+  .land-snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .land-swap-in {
+    animation: land-swap-in 0.22s ease-out;
+  }
+}
+
+@keyframes land-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .land-snowfall {
+    display: none;
+  }
+
+  .land-swap-in {
+    animation: none;
+  }
 }
 
 @layer base {

@@ -4,11 +4,18 @@ import { classroomsContent } from 'components/product/content/classrooms';
 import { materialsContent } from 'components/product/content/materials';
 import { paymentsContent } from 'components/product/content/payments';
 import { whiteboardContent } from 'components/product/content/whiteboard';
-import { PRO_MONTHLY_PRICE, PRO_YEARLY_PRICE } from 'components/cardPricing/dataForPricing';
+import { PRO_PERIODS } from 'lib/pricing/config';
+import { getCampaignSnapshot, getProPeriodQuote } from 'lib/pricing/model';
 
 import { blogPosts } from 'lib/blog/posts';
 import { absoluteUrl, SITE_NAME, SITE_URL, SOCIAL_PROFILES, SUPPORT_EMAIL } from './site';
 import { getSeoPage, type SeoPathT } from './pages';
+
+const campaignSnapshot = getCampaignSnapshot();
+const proQuotes = PRO_PERIODS.map((period) =>
+  getProPeriodQuote(period.days, campaignSnapshot.active),
+);
+const proHighPrice = Math.max(...proQuotes.map((quote) => quote.price));
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -57,9 +64,9 @@ export const softwareApplicationJsonLd = {
   offers: {
     '@type': 'AggregateOffer',
     lowPrice: '0',
-    highPrice: String(PRO_YEARLY_PRICE),
+    highPrice: String(proHighPrice),
     priceCurrency: 'RUB',
-    offerCount: '3',
+    offerCount: String(1 + proQuotes.length),
   },
   provider: { '@id': ORGANIZATION_ID },
   featureList: [
@@ -86,20 +93,13 @@ export const pricesOffersJsonLd = {
       priceCurrency: 'RUB',
       url: absoluteUrl('/prices'),
     },
-    {
+    ...proQuotes.map((quote) => ({
       '@type': 'Offer',
-      name: 'Про',
-      price: String(PRO_MONTHLY_PRICE),
+      name: `Про, ${quote.days} дней`,
+      price: String(quote.price),
       priceCurrency: 'RUB',
       url: absoluteUrl('/prices'),
-    },
-    {
-      '@type': 'Offer',
-      name: 'Про за год',
-      price: String(PRO_YEARLY_PRICE),
-      priceCurrency: 'RUB',
-      url: absoluteUrl('/prices'),
-    },
+    })),
   ],
 };
 
