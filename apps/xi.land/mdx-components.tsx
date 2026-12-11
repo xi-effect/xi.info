@@ -1,5 +1,5 @@
 import type { MDXComponents } from 'mdx/types';
-import type { AnchorHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ImgHTMLAttributes } from 'react';
 import { PropsWithChildren } from 'react';
 
 import { BlogFaq, BlogFaqItem } from 'components/blog';
@@ -94,6 +94,10 @@ const Td = ({ children }: PropsWithChildren) => (
   <td className="border border-gray-300 px-4 py-3 text-gray-700">{children}</td>
 );
 
+const Img = ({ alt, ...props }: ImgHTMLAttributes<HTMLImageElement>) => (
+  <img alt={alt ?? ''} {...props} className="my-6 w-full rounded-2xl border border-gray-200" />
+);
+
 const A = ({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
   <a href={href} className="text-brand-80 underline underline-offset-4" {...props}>
     {children}
@@ -119,6 +123,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     th: Th,
     td: Td,
     a: A,
+    img: Img,
     hr: Hr,
     Faq: BlogFaq,
     FaqItem: BlogFaqItem,

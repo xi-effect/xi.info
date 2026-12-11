@@ -15,6 +15,7 @@ import {
   ASSET_FULL_LABEL,
   DESKTOP_COPY,
   DESKTOP_DISTRIBUTION,
+  DESKTOP_GUIDE_URL,
 } from './content';
 import type { DownloadModel } from './useDesktopDownload';
 
@@ -39,6 +40,22 @@ const DownloadLink = ({ url, label }: { url: string; label: string }) => (
   <Button asChild variant="primary" className={primaryClassName}>
     <a href={url} download={fileNameOf(url)} rel="noopener noreferrer">
       {label}
+    </a>
+  </Button>
+);
+
+const GuideLink = ({ dark }: { dark: boolean }) => (
+  <Button
+    asChild
+    variant="secondary"
+    className={`${primaryClassName} ${
+      dark
+        ? 'border border-white/25 bg-transparent text-gray-0 hover:bg-white/10'
+        : 'border border-gray-20 bg-gray-0 text-gray-100 hover:bg-gray-5'
+    }`}
+  >
+    <a href={DESKTOP_GUIDE_URL} target="_blank" rel="noopener noreferrer">
+      {DESKTOP_COPY.guide}
     </a>
   </Button>
 );
@@ -134,21 +151,23 @@ export const DownloadPanel = ({ model, id, tone = 'light' }: DownloadPanelProps)
             </>
           ) : null}
 
-          {suggestion && activeUrl ? (
-            <DownloadLink url={activeUrl} label={ASSET_BUTTON_LABEL[suggestion]} />
-          ) : null}
-
-          {showMacChoice || showComputerList ? (
-            <div className="flex flex-col items-start gap-3">
-              {(showComputerList ? DESKTOP_ASSET_IDS : (['mac_arm64', 'mac_x64'] as const)).map(
-                (assetId) => {
-                  const url = model.release?.assets[assetId];
-                  if (!url) return null;
-                  return <DownloadLink key={assetId} url={url} label={ASSET_FULL_LABEL[assetId]} />;
-                },
-              )}
-            </div>
-          ) : null}
+          <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            {suggestion && activeUrl ? (
+              <DownloadLink url={activeUrl} label={ASSET_BUTTON_LABEL[suggestion]} />
+            ) : null}
+            {showMacChoice || showComputerList
+              ? (showComputerList ? DESKTOP_ASSET_IDS : (['mac_arm64', 'mac_x64'] as const)).map(
+                  (assetId) => {
+                    const url = model.release?.assets[assetId];
+                    if (!url) return null;
+                    return (
+                      <DownloadLink key={assetId} url={url} label={ASSET_FULL_LABEL[assetId]} />
+                    );
+                  },
+                )
+              : null}
+            <GuideLink dark={dark} />
+          </div>
 
           <p className={`font-manrope text-sm leading-5 ${muted}`}>
             Версия {model.release.version}

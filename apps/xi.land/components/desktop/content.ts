@@ -26,8 +26,11 @@ export const DESKTOP_DISTRIBUTION = {
 
 export const DESKTOP_SUPPORT_URL = SUPPORT_URL;
 
+export const DESKTOP_GUIDE_URL = `${SUPPORT_URL}/tutor/install-and-help/desktop-app`;
+
 export const DESKTOP_COPY = {
   badge: 'Бета-версия',
+  guide: 'Как установить',
   title: 'sovlium для\u00A0компьютера',
   lead: 'Проводите занятия в\u00A0отдельном приложении для\u00A0Windows и\u00A0macOS. Показывайте свой экран, рисуйте поверх него и\u00A0давайте ученику управление компьютером.',
   officialNote: [
