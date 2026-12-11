@@ -14,7 +14,8 @@ const sharedTail: Section[] = [
   },
   {
     title: 'Установка и помощь',
-    description: 'Как открыть sovlium с устройства и куда написать, если что-то не открывается',
+    description:
+      'Приложение для компьютера, ярлык в браузере и куда написать, если что-то не открывается',
     pageUrl: 'install-and-help',
     icon: 'announcements.svg',
   },

@@ -170,6 +170,14 @@ export const SEO_PAGES = {
     index: true,
     lastmod: '2026-08-28',
   },
+  '/desktop': {
+    path: '/desktop',
+    title: 'sovlium для компьютера — Windows и macOS',
+    description:
+      'sovlium для Windows и macOS. Проводите занятия в отдельном приложении: доска, видеосвязь и материалы. Скачайте бета-версию для компьютера.',
+    index: true,
+    lastmod: '2026-12-11',
+  },
 } as const satisfies Record<string, SeoPageConfigT>;
 
 export type SeoPathT = keyof typeof SEO_PAGES;

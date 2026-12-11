@@ -4,10 +4,7 @@ import { productPills } from '../product_pills';
 import type { ProductPageContentT } from '../types';
 
 /**
- * Нужные кадры:
- * — раздел «Материалы», вкладки Доски / Заметки
- * — вкладка материалов в кабинете
- * — меню «Поменять доступ»
+ * Есть кадр только для шага «Несколько уровней доступа».
  */
 export const materialsContent: ProductPageContentT = {
   slug: 'materials',
@@ -48,10 +45,12 @@ export const materialsContent: ProductPageContentT = {
       title: 'Несколько уровней доступа',
       description:
         'Разрешите ученику редактировать материал или\u00A0оставьте материал в\u00A0статусе «Только чтение».',
-      imageSrc: '/assets/main/Features/main-features-pdf.webp',
-      imageAlt: 'Настройка доступа к материалу',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-bottom',
+      imageSrc: '/assets/materials/materials-access-levels.webp',
+      imageAlt: 'Меню доступа: можно править, только просмотр, скрыто от ученика',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'reuse',

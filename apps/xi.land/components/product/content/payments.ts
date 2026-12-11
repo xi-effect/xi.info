@@ -4,11 +4,7 @@ import { productPills } from '../product_pills';
 import type { ProductPageContentT } from '../types';
 
 /**
- * Нужные кадры:
- * — журнал оплат
- * — форма создания счёта
- * — вкладка «Оплаты» в кабинете
- * — графики дохода
+ * Нет кадра для шага «Пришлём ученику напоминание» и для карточек «Что есть в оплатах».
  */
 export const paymentsContent: ProductPageContentT = {
   slug: 'payments',
@@ -17,9 +13,11 @@ export const paymentsContent: ProductPageContentT = {
   title: 'Счета и\u00A0контроль оплат',
   subtitle:
     'В sovlium можно создавать счета за\u00A0занятия и\u00A0следить за\u00A0статусом их оплаты. Напоминания об\u00A0оплате приходят ученикам автоматически.',
-  heroImageSrc: '/assets/main/Messages/messages-dashboard.webp',
-  heroImageAlt: 'Контроль оплат в sovlium',
-  heroImageNeedsShot: true,
+  heroImageSrc: '/assets/payments/payments-hero.webp',
+  heroImageAlt: 'Уведомление о новом счёте и статусы оплаты',
+  heroImageNeedsShot: false,
+  heroImageWidth: 1200,
+  heroImageHeight: 1012,
   pills: productPills('rooms', 'calendar', 'notifications', 'materials'),
   journeyTitle: 'Как проходит оплата',
   journeySubtitle:
@@ -29,29 +27,35 @@ export const paymentsContent: ProductPageContentT = {
       id: 'invoice',
       title: 'Создайте счёт на\u00A0оплату в\u00A0кабинете или\u00A0разделе «Оплаты»',
       description: 'Вы можете создать счёт за\u00A0несколько занятий сразу.',
-      imageSrc: '/assets/main/Messages/messages-dashboard.webp',
-      imageAlt: 'Создание счёта на оплату',
-      imageNeedsShot: true,
-      imageClassName: 'object-contain object-right',
+      imageSrc: '/assets/payments/payments-create-invoice.webp',
+      imageAlt: 'Форма нового счёта на оплату',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 679,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'notify',
       title: 'Ученики получают автоматические уведомления о\u00A0новых счетах',
       description: 'Напоминать об\u00A0оплате отдельно больше не нужно.',
-      imageSrc: '/assets/main/Devices/main-devices-tablet.webp',
-      imageAlt: 'Уведомление ученику о счёте',
-      imageNeedsShot: true,
-      imageClassName: 'object-cover object-center',
+      imageSrc: '/assets/payments/payments-invoice-notification.webp',
+      imageAlt: 'Уведомление ученику о новом счёте',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'status',
       title: 'Статусы оплат — в\u00A0журнале у\u00A0репетитора',
       description:
         'Все счета в\u00A0одном разделе — это позволяет легко следить за\u00A0историей оплат.',
-      imageSrc: '/assets/main/Devices/main-devices-desktop.webp',
-      imageAlt: 'Журнал оплат',
-      imageNeedsShot: true,
-      imageClassName: 'object-cover object-[center_38%]',
+      imageSrc: '/assets/payments/payments-journal.webp',
+      imageAlt: 'Журнал счетов со статусами «Ждёт оплаты» и «Оплачен»',
+      imageNeedsShot: false,
+      imageWidth: 1224,
+      imageHeight: 680,
+      imageClassName: 'object-contain object-center',
     },
     {
       id: 'remind',

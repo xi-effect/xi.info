@@ -58,21 +58,23 @@ export const FeatureHero = ({ content }: FeatureHeroPropsT) => (
         </Button>
       </div>
 
-      <div className="relative mx-auto hidden w-full max-w-[600px] shrink-0 overflow-visible md:mx-auto md:block lg:mx-0">
-        <div className="relative aspect-[600/520] w-full overflow-hidden rounded-3xl bg-gray-5">
-          {content.heroImageNeedsShot === false ? (
-            <Image
-              src={content.heroImageSrc}
-              alt={content.heroImageAlt}
-              fill
-              sizes="600px"
-              className="object-cover object-center"
-              priority
-            />
-          ) : (
+      <div className="relative mx-auto hidden w-full max-w-[600px] shrink-0 md:mx-auto md:block lg:mx-0">
+        {content.heroImageNeedsShot === false ? (
+          <Image
+            src={content.heroImageSrc}
+            alt={content.heroImageAlt}
+            width={content.heroImageWidth ?? 1200}
+            height={content.heroImageHeight ?? 1012}
+            sizes="600px"
+            className="h-auto w-full rounded-3xl"
+            style={{ width: '100%', height: 'auto' }}
+            priority
+          />
+        ) : (
+          <div className="relative aspect-[600/520] w-full overflow-hidden rounded-3xl bg-gray-5">
             <ShotPlaceholder className="min-h-0 rounded-none bg-transparent" />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   </section>

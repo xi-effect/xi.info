@@ -7,6 +7,10 @@ export type MainNavLinkT = {
 /** Пункты выпадающего меню «Возможности» */
 export const subMenu = [
   {
+    title: 'Приложение для компьютера',
+    href: '/desktop',
+  },
+  {
     title: 'Кабинеты',
     href: '/classrooms',
   },

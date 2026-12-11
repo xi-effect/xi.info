@@ -3,6 +3,7 @@
   "pages": [
     "index",
     "install-pwa",
+    "desktop-app",
     "hints-tour-again",
     "knowledge-base-external",
     "contact-support",
