@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { getProPeriodQuote, isNewYearCampaignActive } from './model';
+import { NEW_YEAR_CAMPAIGN } from './config';
+import { getCampaignSnapshot, getProPeriodQuote, isNewYearCampaignActive } from './model';
 
 const promo = true;
 const regular = false;
@@ -91,5 +92,33 @@ assert.equal(
   isNewYearCampaignActive(new Date('2026-12-25T12:00:00.000Z'), { ...window, enabled: false }),
   false,
 );
+
+/** Живое окно: весь день 14 января 2027 по Москве, с 15 января 00:00 акция выключена. */
+const endOfPromoMsk = new Date('2027-01-14T20:59:59.000Z');
+const afterPromoMsk = new Date('2027-01-14T21:00:00.000Z');
+
+assert.equal(NEW_YEAR_CAMPAIGN.endsAt, '2027-01-14');
+assert.equal(NEW_YEAR_CAMPAIGN.startsAt, null);
+assert.equal(isNewYearCampaignActive(endOfPromoMsk), true);
+assert.equal(isNewYearCampaignActive(afterPromoMsk), false);
+
+const duringLive = getCampaignSnapshot(endOfPromoMsk);
+const afterLive = getCampaignSnapshot(afterPromoMsk);
+
+assert.equal(duringLive.active, true);
+assert.equal(duringLive.snow, true);
+assert.equal(duringLive.decorations, true);
+assert.equal(getProPeriodQuote(90, duringLive.active).price, 2790);
+assert.equal(getProPeriodQuote(360, duringLive.active).price, 10990);
+
+assert.equal(afterLive.active, false);
+assert.equal(afterLive.snow, false);
+assert.equal(afterLive.decorations, false);
+assert.equal(afterLive.scheduleLabel, null);
+assert.equal(getProPeriodQuote(30, afterLive.active).price, 1499);
+assert.equal(getProPeriodQuote(90, afterLive.active).price, 3747);
+assert.equal(getProPeriodQuote(180, afterLive.active).price, 7495);
+assert.equal(getProPeriodQuote(360, afterLive.active).price, 14990);
+assert.equal(getProPeriodQuote(360, afterLive.active).discountPercent, 17);
 
 console.log('pricing checks passed');

@@ -41,6 +41,8 @@ interface FooterProps {
    * На сателлитах (support, vacancy) — https://sovlium.ru, иначе пути резолвятся в 404.
    */
   linkOrigin?: string;
+  /** Декор поверх тёмного футера. Клики должны быть отключены у самого декора. */
+  decoration?: ReactNode;
 }
 
 const withLinkOrigin = (href: string, origin: string) => {
@@ -110,6 +112,7 @@ const Footer = ({
   themeAwareContent = false,
   showPromoSection,
   linkOrigin = '',
+  decoration,
 }: FooterProps = {}) => {
   const footerSections = customSections || defaultFooterSections;
   const href = (path: string) => withLinkOrigin(path, linkOrigin);
@@ -165,7 +168,10 @@ const Footer = ({
     <>
       <FooterPromoSection showPromoSection={showPromoSection} />
       <div className={classNameFooter}>
-        <footer className={`z-10 flex rounded-t-4xl xl:rounded-t-[64px] ${innerClassNameFooter}`}>
+        <footer
+          className={`relative z-10 flex overflow-hidden rounded-t-4xl xl:rounded-t-[64px] ${innerClassNameFooter}`}
+        >
+          {decoration}
           <div className="mx-auto flex w-full max-w-[1320px] flex-col px-4 md:px-6">
             <div
               className={`relative flex w-full flex-col gap-8 py-8 xl:flex-row xl:justify-between xl:gap-16 xl:py-16 ${themeAwareContent ? 'text-gray-0 dark:text-gray-0' : 'text-gray-0'}`}

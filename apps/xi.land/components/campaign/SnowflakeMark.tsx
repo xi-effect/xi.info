@@ -1,19 +1,24 @@
 import { cn } from '@xipkg/utils';
 
-import { snowflakeSvg } from './snowflakeArt';
+import { snowflakeSrc } from './snowflakeArt';
 
 export const SnowflakeMark = ({
-  shape,
-  color,
+  index,
+  tone = 'ink',
   className,
 }: {
-  shape: number;
-  color: 'blue' | 'lilac' | 'white' | 'ice';
+  index: number;
+  tone?: 'ink' | 'light';
   className?: string;
 }) => (
-  <span
-    aria-hidden="true"
-    className={cn('inline-block [&>svg]:h-full [&>svg]:w-full', className)}
-    dangerouslySetInnerHTML={{ __html: snowflakeSvg(shape, color) }}
+  <img
+    alt=""
+    src={snowflakeSrc(index)}
+    draggable={false}
+    className={cn(
+      'pointer-events-none select-none',
+      tone === 'light' && 'brightness-0 invert',
+      className,
+    )}
   />
 );

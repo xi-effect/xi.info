@@ -13,7 +13,7 @@ import { PRO_PERIODS, type ProPeriodDaysT } from 'lib/pricing/config';
 import { formatRub, getProPeriodQuote } from 'lib/pricing/model';
 
 import { useCampaign } from '../campaign/CampaignProvider';
-import { SnowflakeMark } from '../campaign/SnowflakeMark';
+import { FloatingSnowflake } from '../campaign/FloatingSnowflake';
 import type { CardPricingPropsT, PlanFeatureT } from './dataForPricing';
 
 const MorphingPrice = ({
@@ -221,11 +221,16 @@ export const CardPricing = ({
         highlight && campaign.decorations && 'ring-1 ring-brand-0/35',
       )}
     >
-      {highlight && campaign.decorations ? (
-        <SnowflakeMark
-          shape={0}
-          color="white"
-          className="pointer-events-none absolute -top-2 -right-2 size-16 opacity-40 sm:size-20"
+      {campaign.decorations ? (
+        <FloatingSnowflake
+          index={highlight ? 4 : 11}
+          tone={highlight ? 'light' : 'ink'}
+          motion={highlight ? 'spin' : 'bob'}
+          rotate={-8}
+          className={cn(
+            'absolute -top-3 -right-3 hidden size-16 sm:block sm:size-20',
+            highlight ? 'opacity-35' : 'opacity-25',
+          )}
         />
       ) : null}
 
@@ -242,7 +247,7 @@ export const CardPricing = ({
 
       <p
         className={cn(
-          'mt-2 text-pretty text-m-base leading-6',
+          'mt-2 text-pretty text-[17px] leading-6 sm:text-m-base',
           highlight ? 'text-brand-0/90' : 'text-gray-80',
         )}
       >
@@ -254,14 +259,16 @@ export const CardPricing = ({
           <PeriodSwitcher value={periodDays} onChange={selectPeriod} reduceMotion={reduceMotion} />
         </div>
       ) : (
-        <div className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-brand-0 px-4 text-center text-l-base font-medium text-brand-100">
+        <div className="mt-4 flex h-16 shrink-0 items-center justify-center rounded-2xl bg-brand-0 px-4 text-center text-[20px] leading-6 font-medium text-brand-100 sm:h-14 sm:text-l-base">
           Бесплатно и навсегда
         </div>
       )}
 
       <div className="mt-3 flex flex-col md:h-full" aria-live="polite">
         {!quote && caption ? (
-          <p className="text-pretty text-s-base leading-5 text-gray-60">{caption}</p>
+          <p className="text-pretty text-[16px] leading-6 text-gray-70 sm:text-s-base sm:leading-5">
+            {caption}
+          </p>
         ) : null}
         {quote ? (
           <div className="flex h-8 items-baseline gap-2">
@@ -314,7 +321,7 @@ export const CardPricing = ({
         variant={highlight ? 'ghost' : 'primary'}
         onClick={onClickBtn}
         className={cn(
-          'mt-8 h-auto min-h-12 w-full self-start rounded-2xl py-3 text-base font-medium sm:h-12 sm:py-0 sm:text-m-base',
+          'mt-5 !h-11 w-full shrink-0 self-start rounded-2xl py-0 text-[16px] font-medium sm:mt-8 sm:!h-12 sm:text-m-base',
           !reduceMotion &&
             'max-md:active:scale-[0.99] md:transition-transform md:duration-200 md:hover:scale-[1.015] md:active:scale-[0.99]',
           highlight

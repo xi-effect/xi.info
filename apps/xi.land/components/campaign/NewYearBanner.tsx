@@ -1,49 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 import { trackMetrikaGoal } from 'lib/analytics';
 import type { CampaignSnapshotT } from 'lib/pricing/model';
 
-import { SnowflakeMark } from './SnowflakeMark';
-
-const BannerFlake = ({
-  shape,
-  color,
-  className,
-  delay,
-  drift,
-  rotation,
-}: {
-  shape: number;
-  color: 'blue' | 'lilac';
-  className: string;
-  delay: number;
-  drift: number;
-  rotation: number;
-}) => {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.span
-      aria-hidden
-      className={className}
-      animate={
-        reduceMotion
-          ? { rotate: rotation }
-          : { y: [0, drift, 0], rotate: [rotation, rotation + 8, rotation] }
-      }
-      transition={
-        reduceMotion
-          ? { duration: 0 }
-          : { duration: 5.5 + delay, delay, repeat: Infinity, ease: 'easeInOut' }
-      }
-    >
-      <SnowflakeMark shape={shape} color={color} className="size-full" />
-    </motion.span>
-  );
-};
+import { FloatingSnowflake } from './FloatingSnowflake';
 
 export const NewYearBanner = ({ campaign }: { campaign: CampaignSnapshotT }) => {
   const ref = useRef<HTMLElement>(null);
@@ -74,57 +36,56 @@ export const NewYearBanner = ({ campaign }: { campaign: CampaignSnapshotT }) => 
   return (
     <aside
       ref={ref}
-      className="relative mb-5 overflow-hidden rounded-[28px] border border-brand-20 bg-brand-0 px-5 py-6 text-gray-100 sm:mb-6 sm:rounded-4xl sm:px-7 sm:py-10"
+      className="relative mb-5 overflow-hidden rounded-[28px] border border-brand-20 bg-brand-0 px-5 py-4 text-gray-100 sm:mb-6 sm:rounded-4xl sm:px-7 sm:py-10"
     >
       <div
         className="pointer-events-none absolute inset-y-0 right-0 w-[46%] max-w-[320px]"
         aria-hidden
       >
-        <BannerFlake
-          shape={0}
-          color="blue"
+        <FloatingSnowflake
+          index={1}
+          motion="drift"
+          rotate={12}
           delay={0}
-          drift={-7}
-          rotation={12}
-          className="absolute top-2 right-5 block size-16 sm:size-24"
+          className="absolute top-1 right-4 hidden size-20 sm:block sm:size-28"
         />
-        <BannerFlake
-          shape={2}
-          color="lilac"
+        <FloatingSnowflake
+          index={6}
+          motion="sway"
+          rotate={-8}
           delay={0.6}
-          drift={6}
-          rotation={-8}
-          className="absolute top-7 right-24 block size-10 sm:right-28 sm:size-14"
+          className="absolute top-8 right-28 hidden size-11 sm:block sm:right-36 sm:size-16"
         />
-        <BannerFlake
-          shape={1}
-          color="blue"
+        <FloatingSnowflake
+          index={9}
+          motion="bob"
+          rotate={18}
           delay={1.1}
-          drift={-5}
-          rotation={18}
-          className="absolute right-8 bottom-1 block size-12 sm:size-[4.5rem]"
+          className="absolute right-6 bottom-1 hidden size-14 sm:block sm:size-20"
         />
-        <BannerFlake
-          shape={3}
-          color="lilac"
+        <FloatingSnowflake
+          index={12}
+          motion="wobble"
+          rotate={-14}
           delay={0.3}
-          drift={4}
-          rotation={-14}
-          className="absolute right-28 bottom-3 hidden size-9 sm:block"
+          className="absolute right-32 bottom-4 hidden size-10 sm:block"
         />
       </div>
       <div className="relative z-10">
-        <p className="pr-28 text-s-base font-semibold tracking-[0.08em] text-brand-80 uppercase sm:pr-40">
+        <p className="text-m-base font-semibold tracking-[0.08em] text-brand-80 uppercase sm:pr-40 sm:text-s-base">
           {campaign.bannerKicker}
         </p>
-        <h2 className="mt-1 whitespace-nowrap text-[clamp(19px,2.15vw,32px)] leading-tight font-semibold tracking-tight text-gray-100">
+        <h2 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-pretty text-gray-100 sm:whitespace-nowrap sm:text-[clamp(19px,2.15vw,32px)]">
           {campaign.bannerTitle}
         </h2>
-        <p className="mt-4 max-w-[40rem] whitespace-pre-line text-m-base leading-6 text-gray-80">
+        <p
+          className="invisible mt-4 hidden max-w-[40rem] whitespace-pre-line text-m-base leading-6 text-gray-80 sm:block"
+          aria-hidden="true"
+        >
           {campaign.bannerText}
         </p>
         {campaign.scheduleLabel ? (
-          <p className="mt-2 text-s-base leading-5 font-medium text-brand-100">
+          <p className="mt-3 text-m-base leading-6 font-medium text-brand-100 sm:mt-2 sm:text-s-base sm:leading-5">
             {campaign.scheduleLabel}
           </p>
         ) : null}

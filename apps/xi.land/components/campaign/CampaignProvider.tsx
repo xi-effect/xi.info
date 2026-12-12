@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 import { getCampaignSnapshot, type CampaignSnapshotT } from 'lib/pricing/model';
 
+import { syncCampaignDocument } from './syncCampaignDocument';
+
 const CampaignContext = createContext<CampaignSnapshotT | null>(null);
 
 const isSameSnapshot = (current: CampaignSnapshotT, next: CampaignSnapshotT) =>
@@ -27,6 +29,7 @@ export const CampaignProvider = ({
   useEffect(() => {
     const next = getCampaignSnapshot(new Date());
     setSnapshot((current) => (isSameSnapshot(current, next) ? current : next));
+    syncCampaignDocument(next);
   }, []);
 
   return <CampaignContext.Provider value={snapshot}>{children}</CampaignContext.Provider>;
