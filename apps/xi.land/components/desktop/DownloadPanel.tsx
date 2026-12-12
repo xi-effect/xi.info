@@ -45,19 +45,18 @@ const DownloadLink = ({ url, label }: { url: string; label: string }) => (
 );
 
 const GuideLink = ({ dark }: { dark: boolean }) => (
-  <Button
-    asChild
-    variant="secondary"
-    className={`${primaryClassName} ${
+  <a
+    href={DESKTOP_GUIDE_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={`inline-flex h-auto min-h-14 w-full items-center justify-center rounded-2xl border px-7 py-3.5 text-lg font-semibold leading-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-80 sm:w-auto ${
       dark
-        ? 'border border-white/25 bg-transparent text-gray-0 hover:bg-white/10'
-        : 'border border-gray-20 bg-gray-0 text-gray-100 hover:bg-gray-5'
+        ? 'border-white/25 bg-transparent text-gray-0 hover:bg-white/10'
+        : 'border-gray-20 bg-gray-0 text-gray-100 hover:bg-gray-5'
     }`}
   >
-    <a href={DESKTOP_GUIDE_URL} target="_blank" rel="noopener noreferrer">
-      {DESKTOP_COPY.guide}
-    </a>
-  </Button>
+    {DESKTOP_COPY.guide}
+  </a>
 );
 
 const panelEase = [0.22, 1, 0.36, 1] as const;
