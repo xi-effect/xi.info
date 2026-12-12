@@ -54,6 +54,40 @@ type FlakeT = {
 
 const smooth = (progress: number) => progress * progress * (3 - 2 * progress);
 
+const SOFTWARE_RENDERER =
+  /swiftshader|llvmpipe|softpipe|lavapipe|microsoft basic render|software rasterizer|mesa offscreen|virtualbox/i;
+
+let hardwareGraphics: boolean | null = null;
+
+/** Контекст с failIfMajorPerformanceCaveat не создаётся на программном рендере. */
+const hasHardwareGraphics = () => {
+  if (hardwareGraphics !== null) return hardwareGraphics;
+
+  try {
+    const canvas = document.createElement('canvas');
+    const attributes = {
+      failIfMajorPerformanceCaveat: true,
+      powerPreference: 'high-performance' as const,
+    };
+    const gl = (canvas.getContext('webgl', attributes) ||
+      canvas.getContext('experimental-webgl', attributes)) as WebGLRenderingContext | null;
+
+    if (!gl) {
+      hardwareGraphics = false;
+      return false;
+    }
+
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) ?? '') : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    hardwareGraphics = !SOFTWARE_RENDERER.test(renderer);
+  } catch {
+    hardwareGraphics = true;
+  }
+
+  return hardwareGraphics;
+};
+
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
@@ -98,16 +132,32 @@ export const Snowfall = () => {
   const [images, setImages] = useState<HTMLImageElement[] | null>(null);
   const [weather, setWeather] = useState(PRICES_WEATHER[0]);
   const [pageHeight, setPageHeight] = useState(0);
+  const [graphicsOk, setGraphicsOk] = useState<boolean | null>(null);
+  const [runtimeOff, setRuntimeOff] = useState(false);
   const layerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const weatherRef = useRef(weather);
   const pageHeightRef = useRef(0);
   const isMobileRef = useRef(isMobile);
+  const budgetRef = useRef(1);
   weatherRef.current = weather;
   isMobileRef.current = isMobile;
+  const canSnow =
+    graphicsOk === true &&
+    !runtimeOff &&
+    !isMobile &&
+    snowOn &&
+    isPrices &&
+    campaign.snow &&
+    !reduceMotion;
 
   useEffect(() => {
     if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion) return;
+    setGraphicsOk(hasHardwareGraphics());
+  }, [isMobile, snowOn, isPrices, campaign.snow, reduceMotion]);
+
+  useEffect(() => {
+    if (!canSnow) return;
 
     let step = 0;
     const timer = window.setInterval(() => {
@@ -118,10 +168,9 @@ export const Snowfall = () => {
       const progress = smooth((step % phaseLength) / phaseLength);
       const from = PRICES_WEATHER[index];
       const to = PRICES_WEATHER[next];
-      const scale = isMobile ? 0.55 : 1;
 
       setWeather({
-        count: Math.max(16, Math.round(lerp(from.count, to.count, progress) * scale)),
+        count: Math.max(16, Math.round(lerp(from.count, to.count, progress))),
         wind: [lerp(from.wind[0], to.wind[0], progress), lerp(from.wind[1], to.wind[1], progress)],
         opacity: [
           lerp(from.opacity[0], to.opacity[0], progress),
@@ -135,10 +184,10 @@ export const Snowfall = () => {
     }, 300);
 
     return () => window.clearInterval(timer);
-  }, [isPrices, isMobile, snowOn, campaign.snow, reduceMotion]);
+  }, [canSnow]);
 
   useEffect(() => {
-    if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion) return;
+    if (!canSnow) return;
 
     let cancelled = false;
     const objectUrls: string[] = [];
@@ -161,11 +210,10 @@ export const Snowfall = () => {
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
       setImages(null);
     };
-  }, [campaign.snow, reduceMotion, isPrices, isMobile, snowOn]);
+  }, [canSnow]);
 
   useEffect(() => {
-    if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion || !images?.length)
-      return;
+    if (!canSnow || !images?.length) return;
 
     const measure = () => {
       const layer = layerRef.current;
@@ -177,7 +225,7 @@ export const Snowfall = () => {
         bottom = Math.max(bottom, rect.bottom + window.scrollY);
       }
 
-      const next = Math.ceil(bottom);
+      const next = Math.min(20_000, Math.ceil(bottom));
       pageHeightRef.current = next;
       setPageHeight((current) => (current === next ? current : next));
     };
@@ -191,11 +239,11 @@ export const Snowfall = () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [isPrices, campaign.snow, reduceMotion, images, isMobile, snowOn]);
+  }, [canSnow, images]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (isMobile || !snowOn || !canvas || !images?.length) return;
+    if (!canSnow || !canvas || !images?.length) return;
 
     const context = canvas.getContext('2d');
     if (!context) return;
@@ -204,6 +252,8 @@ export const Snowfall = () => {
     let frame = 0;
     let last = performance.now();
     let stopped = false;
+    let sampled = 0;
+    let slow = 0;
 
     const makeFlake = (width: number, height: number): FlakeT => {
       const current = weatherRef.current;
@@ -228,8 +278,31 @@ export const Snowfall = () => {
     const tick = (now: number) => {
       if (stopped) return;
 
-      const frames = Math.min(2.5, (now - last) / (1000 / 60)) || 1;
+      const elapsed = now - last;
       last = now;
+      // Кадр после фона не показывает скорость устройства.
+      if (elapsed > 250) {
+        requestAnimationFrame(tick);
+        return;
+      }
+
+      sampled += 1;
+      if (sampled > 30 && elapsed > 40) slow += 1;
+      if (sampled >= 90) {
+        const slowShare = slow / (sampled - 30);
+        sampled = 0;
+        slow = 0;
+
+        if (slowShare > 0.5) {
+          if (budgetRef.current <= 0.4) {
+            setRuntimeOff(true);
+            return;
+          }
+          budgetRef.current = 0.4;
+        }
+      }
+
+      const frames = Math.min(2.5, elapsed / (1000 / 60)) || 1;
       frame += 1;
 
       const layer = layerRef.current;
@@ -241,7 +314,10 @@ export const Snowfall = () => {
 
       const current = weatherRef.current;
       const density = height / Math.max(window.innerHeight, 1);
-      const target = Math.min(480, Math.max(16, Math.round(current.count * density)));
+      const target = Math.min(
+        480,
+        Math.max(12, Math.round(current.count * density * budgetRef.current)),
+      );
 
       while (flakes.length < target) flakes.push(makeFlake(width, height));
       if (flakes.length > target) flakes.splice(target);
@@ -291,13 +367,17 @@ export const Snowfall = () => {
       stopped = true;
       cancelAnimationFrame(animation);
     };
-  }, [images, isMobile, snowOn]);
+  }, [canSnow, images]);
 
-  if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion || !images?.length)
-    return null;
+  if (!canSnow || !images?.length) return null;
 
   return (
-    <div ref={layerRef} className="land-snowfall" style={{ height: pageHeight }} aria-hidden="true">
+    <div
+      ref={layerRef}
+      className="land-snowfall pointer-events-none absolute top-0 left-0 z-30 w-full overflow-hidden"
+      style={{ height: pageHeight }}
+      aria-hidden="true"
+    >
       <canvas ref={canvasRef} className="pointer-events-none absolute top-0 left-0 h-full w-full" />
     </div>
   );

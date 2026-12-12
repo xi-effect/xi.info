@@ -175,11 +175,11 @@ export const getCampaignScheduleLabel = () => {
   const { startsAt, endsAt } = NEW_YEAR_CAMPAIGN;
 
   if (startsAt && endsAt) {
-    return `Акция действует с ${formatMoscowDate(startsAt)} по ${formatMoscowDate(endsAt)}.`;
+    return `Акция действует с ${formatMoscowDate(startsAt)} по ${formatMoscowDate(endsAt)}`;
   }
 
-  if (endsAt) return `Акция действует до ${formatMoscowDate(endsAt)}.`;
-  if (startsAt) return `Акция действует с ${formatMoscowDate(startsAt)}.`;
+  if (endsAt) return `Акция действует до ${formatMoscowDate(endsAt)}`;
+  if (startsAt) return `Акция действует с ${formatMoscowDate(startsAt)}`;
 
   return null;
 };
