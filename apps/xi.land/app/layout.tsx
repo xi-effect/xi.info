@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 
 import { CampaignProvider } from 'components/campaign/CampaignProvider';
 import { Snowfall } from 'components/campaign/Snowfall';
+import { SnowPreferenceProvider, SnowToggle } from 'components/campaign/SnowPreference';
 import { Header } from 'components/Header';
 import { JsonLd } from 'components/seo/JsonLd';
 import { LandFooter } from 'components/support/LandFooter';
@@ -146,12 +147,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CookieBannerWrapper />
         <Toaster />
         <CampaignProvider initial={campaign}>
-          <Snowfall />
-          <SupportModalProvider>
-            <Header />
-            {children}
-            <LandFooter />
-          </SupportModalProvider>
+          <SnowPreferenceProvider>
+            <Snowfall />
+            <SnowToggle />
+            <SupportModalProvider>
+              <Header />
+              {children}
+              <LandFooter />
+            </SupportModalProvider>
+          </SnowPreferenceProvider>
         </CampaignProvider>
       </body>
     </html>

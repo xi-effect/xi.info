@@ -11,6 +11,7 @@ import { type ProPeriodDaysT } from 'lib/pricing/config';
 import { getProPeriodQuote } from 'lib/pricing/model';
 
 import { useCampaign } from '../campaign/CampaignProvider';
+import { useSnowPreference } from '../campaign/SnowPreference';
 import { NewYearBanner } from '../campaign/NewYearBanner';
 import { FloatingSnowflake } from '../campaign/FloatingSnowflake';
 import { CardPricing } from './CardPricing';
@@ -63,6 +64,7 @@ const fadeUp = (reduceMotion: boolean | null, delay = 0) =>
 
 export const PricesView = () => {
   const campaign = useCampaign();
+  const { enabled: snowOn } = useSnowPreference();
   const pricingFaq = getPricingFaq(campaign.active);
   const reduceMotion = useReducedMotion();
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
@@ -95,7 +97,7 @@ export const PricesView = () => {
   return (
     <main className="font-nevermind flex min-h-screen w-full flex-col overflow-x-hidden bg-gray-0">
       <section className={cn(sectionClass, 'relative pt-28 pb-12 sm:pt-32 lg:pt-36 lg:pb-16')}>
-        {campaign.decorations ? (
+        {campaign.decorations && snowOn ? (
           <>
             <FloatingSnowflake
               index={3}
@@ -169,7 +171,7 @@ export const PricesView = () => {
             {...fadeUp(reduceMotion, 0.12)}
             viewport={{ once: true, amount: 0.35 }}
           >
-            {campaign.decorations ? (
+            {campaign.decorations && snowOn ? (
               <FloatingSnowflake
                 index={7}
                 motion="wobble"
@@ -187,7 +189,7 @@ export const PricesView = () => {
             <p
               className={cn(
                 'mt-3 text-pretty text-m-base leading-7 text-gray-80 sm:text-l-base sm:leading-8',
-                campaign.decorations && 'sm:pr-28',
+                campaign.decorations && snowOn && 'sm:pr-28',
               )}
             >
               Лимиты на Базовом касаются нагрузки, а не самого инструмента. Так вы можете

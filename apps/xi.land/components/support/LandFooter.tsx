@@ -1,7 +1,9 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { Footer, defaultFooterSections } from 'pkg.footer';
 import { useCampaign } from 'components/campaign/CampaignProvider';
+import { useSnowPreference } from 'components/campaign/SnowPreference';
 import { FloatingSnowflake } from 'components/campaign/FloatingSnowflake';
 import { useSupportModal } from './SupportModalContext';
 
@@ -10,6 +12,9 @@ const SUPPORT_HREF = 'https://t.me/sovlium_support_bot';
 export const LandFooter = () => {
   const { open } = useSupportModal();
   const campaign = useCampaign();
+  const pathname = usePathname();
+  const { enabled: snowOn } = useSnowPreference();
+  const showSnow = campaign.decorations && (pathname !== '/prices' || snowOn);
 
   const sections = defaultFooterSections.map((section) => ({
     ...section,
@@ -22,7 +27,7 @@ export const LandFooter = () => {
     <Footer
       sections={sections}
       decoration={
-        campaign.decorations ? (
+        showSnow ? (
           <>
             <FloatingSnowflake
               index={1}

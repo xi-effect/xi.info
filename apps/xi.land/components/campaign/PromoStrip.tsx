@@ -193,12 +193,12 @@ export const PromoStrip = ({ campaign }: { campaign: CampaignSnapshotT }) => {
           motion={flake.motion}
           rotate={flake.rotate}
           delay={flake.delay}
-          className={`absolute ${flake.size} ${flake.opacity} ${flake.wide ? 'hidden md:block' : ''}`}
+          className={`absolute hidden md:block ${flake.size} ${flake.opacity}`}
           style={{ left: flake.left, top: flake.top }}
         />
       ))}
       <div className="relative z-10 flex max-w-full min-w-0 items-center gap-3">
-        <p className="truncate text-[13px] leading-4 font-medium md:text-s-base">
+        <p className="text-pretty text-[14px] leading-4 font-medium md:truncate md:text-s-base">
           {campaign.stripText}
         </p>
         <Link

@@ -13,6 +13,7 @@ import { PRO_PERIODS, type ProPeriodDaysT } from 'lib/pricing/config';
 import { formatRub, getProPeriodQuote } from 'lib/pricing/model';
 
 import { useCampaign } from '../campaign/CampaignProvider';
+import { useSnowPreference } from '../campaign/SnowPreference';
 import { FloatingSnowflake } from '../campaign/FloatingSnowflake';
 import type { CardPricingPropsT, PlanFeatureT } from './dataForPricing';
 
@@ -166,6 +167,7 @@ export const CardPricing = ({
   const reduceMotion = useReducedMotion();
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
   const campaign = useCampaign();
+  const { enabled: snowOn } = useSnowPreference();
   const isPro = id === 'pro';
   const [uncontrolledPeriod, setUncontrolledPeriod] = useState<ProPeriodDaysT>(90);
   const periodDays = controlledPeriod ?? uncontrolledPeriod;
@@ -218,10 +220,10 @@ export const CardPricing = ({
         highlight
           ? 'border-brand-80 bg-brand-80 text-brand-0 shadow-[0px_24px_60px_rgba(69,84,201,0.28)]'
           : 'border-gray-10 bg-gray-0 text-gray-100 shadow-[0px_8px_32px_rgba(17,24,39,0.06)]',
-        highlight && campaign.decorations && 'ring-1 ring-brand-0/35',
+        highlight && campaign.decorations && snowOn && 'ring-1 ring-brand-0/35',
       )}
     >
-      {campaign.decorations ? (
+      {campaign.decorations && snowOn ? (
         <FloatingSnowflake
           index={highlight ? 4 : 11}
           tone={highlight ? 'light' : 'ink'}

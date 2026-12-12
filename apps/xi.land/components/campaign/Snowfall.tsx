@@ -6,6 +6,7 @@ import { useReducedMotion } from 'motion/react';
 import { useMediaQuery } from '@xipkg/utils';
 
 import { useCampaign } from './CampaignProvider';
+import { useSnowPreference } from './SnowPreference';
 import { SNOWFLAKE_SOURCES } from './snowflakeArt';
 
 /** Тёмная и светлая заливка одной снежинки, чтобы сохранился рисунок. */
@@ -89,6 +90,7 @@ const loadTintedImages = async (shapes: readonly number[]) => {
 
 export const Snowfall = () => {
   const campaign = useCampaign();
+  const { enabled: snowOn } = useSnowPreference();
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const isMobile = useMediaQuery('(max-width: 767px)');
@@ -105,7 +107,7 @@ export const Snowfall = () => {
   isMobileRef.current = isMobile;
 
   useEffect(() => {
-    if (isMobile || !isPrices || !campaign.snow || reduceMotion) return;
+    if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion) return;
 
     let step = 0;
     const timer = window.setInterval(() => {
@@ -133,10 +135,10 @@ export const Snowfall = () => {
     }, 300);
 
     return () => window.clearInterval(timer);
-  }, [isPrices, isMobile, campaign.snow, reduceMotion]);
+  }, [isPrices, isMobile, snowOn, campaign.snow, reduceMotion]);
 
   useEffect(() => {
-    if (isMobile || !isPrices || !campaign.snow || reduceMotion) return;
+    if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion) return;
 
     let cancelled = false;
     const objectUrls: string[] = [];
@@ -159,10 +161,11 @@ export const Snowfall = () => {
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
       setImages(null);
     };
-  }, [campaign.snow, reduceMotion, isPrices, isMobile]);
+  }, [campaign.snow, reduceMotion, isPrices, isMobile, snowOn]);
 
   useEffect(() => {
-    if (isMobile || !isPrices || !campaign.snow || reduceMotion || !images?.length) return;
+    if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion || !images?.length)
+      return;
 
     const measure = () => {
       const layer = layerRef.current;
@@ -188,11 +191,11 @@ export const Snowfall = () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [isPrices, campaign.snow, reduceMotion, images, isMobile]);
+  }, [isPrices, campaign.snow, reduceMotion, images, isMobile, snowOn]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (isMobile || !canvas || !images?.length) return;
+    if (isMobile || !snowOn || !canvas || !images?.length) return;
 
     const context = canvas.getContext('2d');
     if (!context) return;
@@ -288,9 +291,10 @@ export const Snowfall = () => {
       stopped = true;
       cancelAnimationFrame(animation);
     };
-  }, [images, isMobile]);
+  }, [images, isMobile, snowOn]);
 
-  if (isMobile || !isPrices || !campaign.snow || reduceMotion || !images?.length) return null;
+  if (isMobile || !snowOn || !isPrices || !campaign.snow || reduceMotion || !images?.length)
+    return null;
 
   return (
     <div ref={layerRef} className="land-snowfall" style={{ height: pageHeight }} aria-hidden="true">
