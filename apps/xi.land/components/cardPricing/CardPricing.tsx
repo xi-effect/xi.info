@@ -282,7 +282,7 @@ export const CardPricing = ({
                   className="land-swap-in text-m-base leading-6 text-brand-0/90 line-through tabular-nums"
                 />
                 <MorphingText
-                  text={`−${quote.discountPercent}%`}
+                  text={quote.discountLabel ?? ''}
                   className="text-m-base leading-6 font-semibold text-brand-0 tabular-nums"
                 />
               </>

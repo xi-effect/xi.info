@@ -14,7 +14,7 @@ const isSameSnapshot = (current: CampaignSnapshotT, next: CampaignSnapshotT) =>
   current.decorations === next.decorations &&
   current.maxSavingsPercent === next.maxSavingsPercent &&
   current.scheduleLabel === next.scheduleLabel &&
-  current.bannerText === next.bannerText &&
+  current.bannerTitle === next.bannerTitle &&
   current.stripText === next.stripText;
 
 export const CampaignProvider = ({

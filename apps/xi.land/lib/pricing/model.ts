@@ -30,6 +30,8 @@ export type ProPeriodQuoteT = {
   listPrice: number;
   price: number;
   discountPercent: number;
+  /** Подпись скидки рядом с зачёркнутой ценой, например «−38%». */
+  discountLabel: string | null;
   savingsRub: number;
   equivalentPer30: number | null;
   showDiscount: boolean;
@@ -43,20 +45,16 @@ export type CampaignSnapshotT = {
   snow: boolean;
   decorations: boolean;
   maxSavingsPercent: number;
-  additionalDiscountUpToPercent: number;
   scheduleLabel: string | null;
   stripText: string;
   bannerKicker: string;
   bannerTitle: string;
-  bannerText: string;
 };
 
 export const formatRub = (price: number) => {
   const grouped = String(Math.round(price)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
   return `${grouped}\u00A0₽`;
 };
-
-export const formatRubPlain = (price: number) => formatRub(price).replaceAll('\u00A0', ' ');
 
 const parseMoscowDateTime = (value: string, bound: 'start' | 'end') => {
   const trimmed = value.trim();
@@ -121,11 +119,6 @@ const periodByDays = (days: ProPeriodDaysT): ProPeriodConfigT => {
   return period;
 };
 
-const totalDiscountPercent = (listPrice: number, price: number) => {
-  if (listPrice <= 0 || price >= listPrice) return 0;
-  return Math.round(((listPrice - price) / listPrice) * 100);
-};
-
 const joinWithOr = (parts: string[]) => {
   if (parts.length <= 1) return parts[0] ?? '';
   return `${parts.slice(0, -1).join(', ')} или ${parts[parts.length - 1]}`;
@@ -142,14 +135,19 @@ export const getProPeriodQuote = (
   const price = campaignActive ? period.campaignPrice : period.regularPrice;
   const savingsRub = period.listPrice - price;
   const showDiscount = days !== 30 && savingsRub > 0;
+  const discountPercent = showDiscount
+    ? campaignActive
+      ? period.campaignDiscountPercent
+      : period.minimumDiscountPercent
+    : 0;
 
   let discountNote: string | null = null;
 
   if (showDiscount && campaignActive) {
     discountNote =
-      'Учтены скидка за оплату нескольких месяцев и дополнительная новогодняя скидка. Цена следующего продления показывается при оплате.';
+      'В цене уже учтена новогодняя скидка. Стоимость следующего продления показывается при оплате.';
   } else if (showDiscount) {
-    discountNote = 'Учтена скидка за оплату нескольких месяцев.';
+    discountNote = 'Учтена скидка за продолжительность подписки.';
   }
 
   return {
@@ -157,7 +155,8 @@ export const getProPeriodQuote = (
     appPeriod: period.appPeriod,
     listPrice: period.listPrice,
     price,
-    discountPercent: totalDiscountPercent(period.listPrice, price),
+    discountPercent,
+    discountLabel: showDiscount ? `−${discountPercent}%` : null,
     savingsRub,
     equivalentPer30: days === 30 ? null : Math.round(price / (days / 30)),
     showDiscount,
@@ -165,11 +164,6 @@ export const getProPeriodQuote = (
     renewalNote: `Подписка продлевается автоматически каждые ${days} дней, пока вы её не отмените.`,
   };
 };
-
-const maxSavingsPercent = (campaignActive: boolean) =>
-  Math.max(
-    ...PRO_PERIODS.map((period) => getProPeriodQuote(period.days, campaignActive).discountPercent),
-  );
 
 export const getCampaignScheduleLabel = () => {
   const { startsAt, endsAt } = NEW_YEAR_CAMPAIGN;
@@ -184,9 +178,12 @@ export const getCampaignScheduleLabel = () => {
   return null;
 };
 
+export const getDiscountExplanation = () =>
+  'Проценты скидок указаны с округлением или в меньшую сторону.';
+
 export const getCampaignSnapshot = (now = new Date()): CampaignSnapshotT => {
   const active = isNewYearCampaignActive(now);
-  const savings = maxSavingsPercent(active);
+  const savings = NEW_YEAR_CAMPAIGN.savingsUpToPercent;
 
   return {
     id: NEW_YEAR_CAMPAIGN.id,
@@ -194,12 +191,10 @@ export const getCampaignSnapshot = (now = new Date()): CampaignSnapshotT => {
     snow: active && NEW_YEAR_CAMPAIGN.festive.snow,
     decorations: active && NEW_YEAR_CAMPAIGN.festive.decorations,
     maxSavingsPercent: savings,
-    additionalDiscountUpToPercent: NEW_YEAR_CAMPAIGN.additionalDiscountUpToPercent,
     scheduleLabel: active ? getCampaignScheduleLabel() : null,
-    stripText: `Новогодняя акция: экономьте до ${savings}% на подписке Про`,
+    stripText: `Новогодняя акция: скидки до ${savings}% на подписку Про`,
     bannerKicker: 'В новый год с sovlium',
-    bannerTitle: `Экономьте до ${savings}% на подписке Про`,
-    bannerText: `Дополнительная новогодняя скидка до\u00A0${NEW_YEAR_CAMPAIGN.additionalDiscountUpToPercent}%\nпри оплате от\u00A090\u00A0дней. Скидки суммируются.`,
+    bannerTitle: `Скидки до ${savings}% на подписку Про`,
   };
 };
 
@@ -222,10 +217,6 @@ export const subscriptionPeriodPhrase = joinWithOr(
   PRO_PERIODS.map((period) => `${period.days} дней`),
 );
 
-export const regularProPricePhrase = joinWithOr(
-  PRO_PERIODS.map((period) => `${formatRub(period.regularPrice)} за ${period.days} дней`),
-);
-
 export const periodQueryPhrase = PRO_PERIODS.map(
   (period) => `period=${period.appPeriod} — ${period.days} дней`,
 ).join(', ');
@@ -238,11 +229,11 @@ export const getCampaignFaq = (campaignActive: boolean) => {
   return [
     {
       title: 'На какие периоды распространяется новогодняя скидка?',
-      text: `Дополнительная новогодняя скидка действует при оплате подписки Про на ${periods}. На 30 дней она не распространяется.`,
+      text: `Новогодняя скидка действует при оплате подписки Про на ${periods}. На 30 дней цена не меняется.`,
     },
     {
       title: 'Суммируются ли скидки?',
-      text: `Да. Скидка за оплату нескольких месяцев и новогодняя скидка действуют вместе, в карточке сразу показана итоговая цена. Проценты между собой не складываются: экономия считается от цены без скидок, ${formatRub(PRO_MONTHLY_PRICE)} за каждые 30 дней.`,
+      text: `В карточке показана итоговая новогодняя цена. Она уже включает скидку за продолжительность и праздничное предложение. Проценты между собой не складываются: экономия считается от цены без скидок, ${formatRub(PRO_MONTHLY_PRICE)} за каждые 30 дней.`,
     },
     {
       title: 'Относительно какой стоимости рассчитывается экономия?',
@@ -250,7 +241,7 @@ export const getCampaignFaq = (campaignActive: boolean) => {
     },
     {
       title: 'Останутся ли подписки на 90 и 180 дней после акции?',
-      text: 'Да. Периоды 90 и 180 дней останутся и после новогодней акции. Пропадёт только дополнительная праздничная скидка, постоянная цена за эти периоды сохранится.',
+      text: 'Да. Периоды 90 и 180 дней останутся и после новогодней акции. Пропадёт только праздничная цена, постоянная цена за эти периоды сохранится.',
     },
   ];
 };
@@ -259,10 +250,14 @@ export const getPricesSeoDescription = (now = new Date()) => {
   const snapshot = getCampaignSnapshot(now);
 
   if (snapshot.active) {
-    return `Бесплатный тариф и тариф Про для репетиторов. Подписка Про на ${subscriptionPeriodPhrase}. Новогодняя скидка: экономия до ${snapshot.maxSavingsPercent}% при оплате от 90 дней.`;
+    return `Бесплатный тариф и тариф Про для репетиторов. Подписка Про на ${subscriptionPeriodPhrase}. Скидки до ${snapshot.maxSavingsPercent}% на подписку Про.`;
   }
 
-  return `Бесплатный тариф и тариф Про для репетиторов. Подписка Про на ${subscriptionPeriodPhrase}. При оплате на несколько месяцев цена ниже, чем ${formatRubPlain(PRO_MONTHLY_PRICE)} каждые 30 дней.`;
+  const regularFromPercent = Math.min(
+    ...PRO_PERIODS.map((period) => period.minimumDiscountPercent).filter((percent) => percent > 0),
+  );
+
+  return `Бесплатный тариф и тариф Про для репетиторов. Подписка Про на ${subscriptionPeriodPhrase}. Экономьте от ${regularFromPercent}% при оплате на длительный период.`;
 };
 
 export const getOfferSeoDescription = () =>

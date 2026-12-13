@@ -82,14 +82,8 @@ export const NewYearBanner = ({ campaign }: { campaign: CampaignSnapshotT }) => 
         <h2 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-pretty text-gray-100 sm:whitespace-nowrap sm:text-[clamp(19px,2.15vw,32px)]">
           {campaign.bannerTitle}
         </h2>
-        <p
-          className="invisible mt-4 hidden max-w-[40rem] whitespace-pre-line text-m-base leading-6 text-gray-80 sm:block"
-          aria-hidden="true"
-        >
-          {campaign.bannerText}
-        </p>
         {campaign.scheduleLabel ? (
-          <p className="mt-3 text-m-base leading-6 font-medium text-brand-100 sm:mt-2 sm:text-s-base sm:leading-5">
+          <p className="mt-3 text-m-base leading-6 font-medium text-brand-100 sm:text-s-base sm:leading-5">
             {campaign.scheduleLabel}
           </p>
         ) : null}

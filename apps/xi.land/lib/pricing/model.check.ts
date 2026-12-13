@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 
-import { NEW_YEAR_CAMPAIGN } from './config';
-import { getCampaignSnapshot, getProPeriodQuote, isNewYearCampaignActive } from './model';
+import { NEW_YEAR_CAMPAIGN, PRO_PERIODS } from './config';
+import { getSubscribeProUrl } from '../app_urls';
+import {
+  getCampaignSnapshot,
+  getDiscountExplanation,
+  getPricesSeoDescription,
+  getProPeriodQuote,
+  isNewYearCampaignActive,
+} from './model';
 
 const promo = true;
 const regular = false;
@@ -13,6 +20,21 @@ const promo90 = quote(90, promo);
 const promo180 = quote(180, promo);
 const promo360 = quote(360, promo);
 const promo30 = quote(30, promo);
+
+assert.deepEqual(
+  PRO_PERIODS.map((period) => [period.days, period.appPeriod]),
+  [
+    [30, 'monthly'],
+    [90, 'quarterly'],
+    [180, 'semiyearly'],
+    [360, 'yearly'],
+  ],
+);
+assert.equal(
+  getSubscribeProUrl('quarterly'),
+  'https://app.sovlium.ru/?profile=subscription&period=quarterly',
+);
+assert.doesNotMatch(getSubscribeProUrl('yearly'), /discounted|period=year$/);
 
 assert.equal(promo30.price, 1499);
 assert.equal(promo30.showDiscount, false);
@@ -29,6 +51,7 @@ assert.deepEqual(
   ],
   [4497, 2790, 1707, 38, 930],
 );
+assert.equal(promo90.discountLabel, '−38%');
 assert.deepEqual(
   [
     promo180.listPrice,
@@ -51,7 +74,9 @@ assert.deepEqual(
 );
 
 assert.equal(promo90.discountPercent, 38);
-assert.notEqual(promo90.discountPercent, 17 + 27);
+assert.equal(promo180.discountLabel, '−39%');
+assert.equal(promo360.discountLabel, '−39%');
+assert.equal(NEW_YEAR_CAMPAIGN.savingsUpToPercent, 39);
 
 const regular90 = quote(90, regular);
 const regular180 = quote(180, regular);
@@ -59,16 +84,20 @@ const regular360 = quote(360, regular);
 
 assert.deepEqual(
   [regular90.price, regular90.savingsRub, regular90.discountPercent, regular90.equivalentPer30],
-  [3747, 750, 17, 1249],
+  [3990, 507, 10, 1330],
 );
+assert.equal(regular90.discountLabel, '−10%');
 assert.deepEqual(
   [regular180.price, regular180.savingsRub, regular180.discountPercent, regular180.equivalentPer30],
-  [7495, 1499, 17, 1249],
+  [7590, 1404, 15, 1265],
 );
+assert.equal(regular180.discountLabel, '−15%');
 assert.deepEqual(
   [regular360.price, regular360.savingsRub, regular360.discountPercent, regular360.equivalentPer30],
-  [14990, 2998, 17, 1249],
+  [13990, 3998, 20, 1166],
 );
+assert.equal(regular360.discountLabel, '−20%');
+assert.ok(regular90.discountPercent < Math.round(((4497 - 3990) / 4497) * 100));
 
 assert.match(promo360.discountNote ?? '', /новогодняя скидка/);
 assert.doesNotMatch(regular360.discountNote ?? '', /новогод/);
@@ -116,9 +145,23 @@ assert.equal(afterLive.snow, false);
 assert.equal(afterLive.decorations, false);
 assert.equal(afterLive.scheduleLabel, null);
 assert.equal(getProPeriodQuote(30, afterLive.active).price, 1499);
-assert.equal(getProPeriodQuote(90, afterLive.active).price, 3747);
-assert.equal(getProPeriodQuote(180, afterLive.active).price, 7495);
-assert.equal(getProPeriodQuote(360, afterLive.active).price, 14990);
-assert.equal(getProPeriodQuote(360, afterLive.active).discountPercent, 17);
+assert.equal(getProPeriodQuote(90, afterLive.active).price, 3990);
+assert.equal(getProPeriodQuote(180, afterLive.active).price, 7590);
+assert.equal(getProPeriodQuote(360, afterLive.active).price, 13990);
+assert.equal(getProPeriodQuote(360, afterLive.active).discountPercent, 20);
+assert.equal(duringLive.bannerTitle, 'Скидки до 39% на подписку Про');
+assert.equal(duringLive.bannerKicker, 'В новый год с sovlium');
+assert.doesNotMatch(duringLive.stripText, /около|примерно|27/);
+assert.match(duringLive.stripText, /скидки до 39%/);
+assert.equal(
+  getDiscountExplanation(),
+  'Проценты скидок указаны с округлением или в меньшую сторону.',
+);
+assert.match(getPricesSeoDescription(endOfPromoMsk), /Скидки до 39%/);
+assert.match(
+  getPricesSeoDescription(afterPromoMsk),
+  /Экономьте от 10% при оплате на длительный период/,
+);
+assert.doesNotMatch(getPricesSeoDescription(endOfPromoMsk), /около|примерно/);
 
 console.log('pricing checks passed');
