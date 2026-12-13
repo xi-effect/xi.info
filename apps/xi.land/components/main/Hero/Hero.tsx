@@ -24,6 +24,9 @@ import {
   type MotionValue,
 } from 'motion/react';
 
+import { useCampaign } from 'components/campaign/CampaignProvider';
+import { FloatingSnowflake } from 'components/campaign/FloatingSnowflake';
+
 import type { HeroFeatureIconIdT, HeroFeatureT, HeroParallaxLayerT } from './hero_content';
 import {
   FEATURE_HREF,
@@ -124,6 +127,7 @@ const HeroFeatureBadge = ({ feature }: HeroFeatureBadgePropsT) => {
 export const Hero = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const campaign = useCampaign();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
 
@@ -161,8 +165,32 @@ export const Hero = () => {
         data-theme="white"
         onPointerMove={updatePointer}
         onPointerLeave={resetPointer}
-        className="hero-short-section w-full overflow-x-clip bg-gray-0 pt-28 pb-14 md:pt-32 lg:pb-24 xl:pt-40"
+        className="hero-short-section relative w-full overflow-x-clip bg-gray-0 pt-28 pb-14 md:pt-32 lg:pb-24 xl:pt-40"
       >
+        {campaign.decorations ? (
+          <>
+            <FloatingSnowflake
+              index={3}
+              motion="drift"
+              rotate={12}
+              className="absolute top-28 right-[6%] size-10 opacity-80 sm:size-14 lg:top-32"
+            />
+            <FloatingSnowflake
+              index={6}
+              motion="bob"
+              rotate={-6}
+              delay={0.4}
+              className="absolute bottom-10 left-[5%] hidden size-12 opacity-70 sm:block lg:size-16"
+            />
+            <FloatingSnowflake
+              index={9}
+              motion="sway"
+              rotate={6}
+              delay={0.8}
+              className="absolute right-[18%] bottom-16 hidden size-11 opacity-60 xl:block"
+            />
+          </>
+        ) : null}
         <div className="mx-auto flex w-full max-w-[1280px] flex-col items-stretch gap-10 px-4 md:gap-14 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
           <div className="hero-short-copy flex min-w-0 flex-1 flex-col gap-10 lg:max-w-[650px] lg:justify-between lg:self-stretch xl:gap-14">
             <div className="hero-short-stack flex flex-col gap-10 lg:gap-14">

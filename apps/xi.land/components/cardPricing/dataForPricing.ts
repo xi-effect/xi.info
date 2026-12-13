@@ -1,15 +1,9 @@
 import { SIGNUP_URL, SUBSCRIBE_PRO_URL } from 'lib/app_urls';
+import { describeCurrentProPrices, getCampaignFaq, PRO_MONTHLY_PRICE } from 'lib/pricing/model';
 
 type PlanFeatureT = {
   text: string;
   soon?: boolean;
-};
-
-type YearlyBillingT = {
-  price: number;
-  billing: string;
-  caption: string;
-  equivalentLabel: string;
 };
 
 type CardPricingPropsT = {
@@ -23,22 +17,18 @@ type CardPricingPropsT = {
   description?: string;
   billing?: string;
   caption?: string;
-  yearly?: YearlyBillingT;
   features?: PlanFeatureT[];
 };
 
-export const PRO_MONTHLY_PRICE = 1499;
-export const PRO_YEARLY_PRICE = 14990;
-export const PRO_YEARLY_DISCOUNT_PERCENT = 20;
-export const PRO_YEARLY_MONTHLY_EQUIVALENT = Math.round(PRO_YEARLY_PRICE / 12);
+export { PRO_MONTHLY_PRICE };
 
 const plansPricing = [
   {
     id: 'basic',
     name: 'Базовый',
     price: 0,
-    billing: '/ 30 дней',
-    description: 'Для старта, небольшой нагрузки и\u00A0знакомства с возможностями sovlium',
+    billing: '',
+    description: 'Для старта и знакомства с платформой',
     btn_name: 'Начать бесплатно',
     href: SIGNUP_URL,
     highlight: false,
@@ -59,19 +49,11 @@ const plansPricing = [
     name: 'Про',
     price: PRO_MONTHLY_PRICE,
     billing: '/ 30 дней',
-    description:
-      'Для репетиторов, которые регулярно проводят занятия и\u00A0хотят использовать sovlium без базовых ограничений',
+    description: 'Для регулярной работы без базовых ограничений',
     btn_name: 'Оформить подписку',
     href: SUBSCRIBE_PRO_URL,
     highlight: true,
     caption: 'Подписка продлевается автоматически каждые 30 дней, пока вы её не отмените',
-    yearly: {
-      price: PRO_YEARLY_PRICE,
-      billing: '/ 360 дней',
-      equivalentLabel: `${PRO_YEARLY_MONTHLY_EQUIVALENT.toLocaleString('ru-RU')} ₽ за 30 дней при оплате сразу за год`,
-      caption:
-        'Подписка продлевается автоматически каждые 360 дней, пока вы её не отмените. Скидка уже включена в цену',
-    },
     features: [
       { text: 'До 60 активных кабинетов' },
       { text: 'Без ограничений на видеозвонки' },
@@ -300,13 +282,12 @@ const comparisonSections: ComparisonSectionT[] = [
   },
 ];
 
-const formatFaqPrice = (price: number) => price.toLocaleString('ru-RU');
-
-const pricingFaq = [
+const getPricingFaq = (campaignActive: boolean) => [
   {
     title: 'Чем отличаются тарифы?',
-    text: `Базовый — бесплатный тариф: до 3 активных кабинетов, до 10 часов видеозвонков и загрузка изображений до 1 МБ. Про — ${formatFaqPrice(PRO_MONTHLY_PRICE)} ₽ за 30 дней или ${formatFaqPrice(PRO_YEARLY_PRICE)} ₽ за 360 дней со скидкой ${PRO_YEARLY_DISCOUNT_PERCENT}%: до 60 активных кабинетов, без ограничений на видеозвонки и загрузка файлов до 5 МБ. Подписка Про продлевается автоматически, пока вы её не отмените.`,
+    text: `Базовый — бесплатный тариф: до 3 активных кабинетов, до 10 часов видеозвонков и загрузка изображений до 1 МБ. Про — ${describeCurrentProPrices(campaignActive)}: до 60 активных кабинетов, без ограничений на видеозвонки и загрузка файлов до 5 МБ. Подписка Про продлевается автоматически, пока вы её не отмените.`,
   },
+  ...getCampaignFaq(campaignActive),
   {
     title: 'Можно ли отменить подписку?',
     text: 'Да. Подписку можно отменить в любой момент в приложении или через поддержку. После отмены доступ к тарифу Про сохранится до конца оплаченного периода.',
@@ -337,10 +318,14 @@ const pricingFaq = [
   },
   {
     title: 'Как устроена подписка Про?',
-    text: `Тариф Про оформляется в приложении как подписка с автоматическим продлением: каждые 30 дней за ${formatFaqPrice(PRO_MONTHLY_PRICE)} ₽ или сразу за 360 дней за ${formatFaqPrice(PRO_YEARLY_PRICE)} ₽ со скидкой ${PRO_YEARLY_DISCOUNT_PERCENT}%. Отменить подписку можно в любой момент в приложении или через поддержку. После отмены доступ к тарифу Про сохранится до конца оплаченного периода.`,
+    text: `Тариф Про оформляется в приложении как подписка с автоматическим продлением на выбранный период: ${describeCurrentProPrices(campaignActive)}. ${
+      campaignActive
+        ? 'Новогодняя цена на периоды от 90 дней относится к этой оплате. Стоимость следующего продления будет видна при оформлении. '
+        : ''
+    }Отменить подписку можно в любой момент в приложении или через поддержку. После отмены доступ к тарифу Про сохранится до конца оплаченного периода.`,
   },
 ];
 
-export type { CardPricingPropsT, PlanFeatureT, ComparisonSectionT, YearlyBillingT };
+export type { CardPricingPropsT, PlanFeatureT, ComparisonSectionT };
 
-export { plansPricing, pricingFaq, comparisonSections };
+export { plansPricing, getPricingFaq, comparisonSections };

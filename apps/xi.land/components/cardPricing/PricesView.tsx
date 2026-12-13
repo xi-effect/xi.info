@@ -7,13 +7,15 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'pkg.accordion';
 
+import { type ProPeriodDaysT } from 'lib/pricing/config';
+import { getProPeriodQuote } from 'lib/pricing/model';
+
+import { useCampaign } from '../campaign/CampaignProvider';
+import { useSnowPreference } from '../campaign/SnowPreference';
+import { NewYearBanner } from '../campaign/NewYearBanner';
+import { FloatingSnowflake } from '../campaign/FloatingSnowflake';
 import { CardPricing } from './CardPricing';
-import {
-  PRO_YEARLY_DISCOUNT_PERCENT,
-  plansPricing,
-  pricingFaq,
-  comparisonSections,
-} from './dataForPricing';
+import { plansPricing, getPricingFaq, comparisonSections } from './dataForPricing';
 
 const sectionClass = 'w-full px-4 sm:px-8 md:px-6';
 const containerClass = 'mx-auto w-full max-w-[1320px]';
@@ -34,6 +36,18 @@ const chipClass = (active: boolean) =>
       : 'border-gray-20 bg-white text-gray-80 hover:border-brand-80 hover:text-brand-80',
   );
 
+const RenewalCopy = ({ days }: { days: number }) => (
+  <>
+    Подписка Про продлевается автоматически каждые{' '}
+    <span key={days} className="land-swap-in inline-block tabular-nums">
+      {days}
+    </span>{' '}
+    дней, пока вы её не отмените. Отменить можно в приложении или через поддержку: доступ к Про
+    сохранится до конца оплаченного периода. Стоимость следующего продления будет видна при
+    оформлении.
+  </>
+);
+
 const fadeUp = (reduceMotion: boolean | null, delay = 0) =>
   reduceMotion
     ? { initial: false as const, whileInView: { opacity: 1, y: 0 }, transition: { duration: 0 } }
@@ -49,8 +63,13 @@ const fadeUp = (reduceMotion: boolean | null, delay = 0) =>
       };
 
 export const PricesView = () => {
+  const campaign = useCampaign();
+  const { enabled: snowOn } = useSnowPreference();
+  const pricingFaq = getPricingFaq(campaign.active);
   const reduceMotion = useReducedMotion();
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const [periodDays, setPeriodDays] = useState<ProPeriodDaysT>(90);
+  const renewal = getProPeriodQuote(periodDays, campaign.active);
   const [openSections, setOpenSections] = useState<Set<string>>(
     () => new Set(comparisonSections.map((section) => section.title)),
   );
@@ -77,7 +96,24 @@ export const PricesView = () => {
 
   return (
     <main className="font-nevermind flex min-h-screen w-full flex-col overflow-x-hidden bg-gray-0">
-      <section className={cn(sectionClass, 'pt-28 pb-12 sm:pt-32 lg:pt-36 lg:pb-16')}>
+      <section className={cn(sectionClass, 'relative pt-28 pb-12 sm:pt-32 lg:pt-36 lg:pb-16')}>
+        {campaign.decorations && snowOn ? (
+          <>
+            <FloatingSnowflake
+              index={3}
+              motion="sway"
+              rotate={-12}
+              className="absolute top-32 left-[4%] hidden size-14 lg:block xl:size-16"
+            />
+            <FloatingSnowflake
+              index={8}
+              motion="bob"
+              rotate={6}
+              delay={0.5}
+              className="absolute top-28 right-[4%] hidden size-12 lg:block xl:size-14"
+            />
+          </>
+        ) : null}
         <div className={containerClass}>
           <motion.div
             className="mx-auto mb-10 flex max-w-[720px] flex-col items-center gap-4 text-center lg:mb-14"
@@ -93,30 +129,69 @@ export const PricesView = () => {
             </h1>
           </motion.div>
 
-          <div className="mx-auto flex max-w-[1080px] flex-col gap-5 md:grid md:grid-cols-2 md:grid-rows-[auto_auto_auto_auto_auto_auto_1fr] md:gap-x-6 md:gap-y-0 lg:gap-x-6">
+          {campaign.active ? (
+            <motion.div
+              className="mx-auto max-w-[1080px]"
+              {...fadeUp(reduceMotion, 0.04)}
+              viewport={{ once: true, amount: 0.5 }}
+            >
+              <NewYearBanner campaign={campaign} />
+            </motion.div>
+          ) : null}
+
+          <div className="mx-auto grid max-w-[1080px] items-stretch gap-4 md:grid-cols-2 md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-6 md:gap-y-0">
             {plansPricing.map((plan, index) => (
-              <CardPricing key={plan.id} appearIndex={index} {...plan} />
+              <CardPricing
+                key={plan.id}
+                appearIndex={index}
+                {...plan}
+                periodDays={plan.id === 'pro' ? periodDays : undefined}
+                onPeriodChange={plan.id === 'pro' ? setPeriodDays : undefined}
+              />
             ))}
           </div>
 
-          <p className="mx-auto mt-6 max-w-[1080px] text-center text-pretty text-s-base leading-6 text-gray-60 sm:mt-8 sm:text-m-base sm:leading-7">
-            Скидка {PRO_YEARLY_DISCOUNT_PERCENT}% на годовом тарифе примерная: при оплате за год вы
-            платите за 10 месяцев и получаете 12.
-          </p>
+          <motion.aside
+            className="mx-auto mt-4 max-w-[1080px] rounded-3xl border border-gray-10 bg-white px-5 py-4 sm:px-6"
+            {...fadeUp(reduceMotion, 0.08)}
+            viewport={{ once: true, amount: 0.4 }}
+          >
+            <h2 className="text-m-base font-semibold text-gray-100">Оплата и продление</h2>
+            <p
+              className="mt-1.5 text-pretty text-s-base leading-6 text-gray-80 sm:text-m-base"
+              aria-live="polite"
+            >
+              <RenewalCopy days={renewal.days} />
+            </p>
+          </motion.aside>
 
           <motion.aside
             id="basic-plan-note"
-            className="mx-auto mt-8 max-w-[1080px] scroll-mt-28 rounded-[28px] border border-gray-20 bg-white px-5 py-5 sm:mt-10 sm:rounded-4xl sm:px-8 sm:py-7"
+            className="relative mx-auto mt-8 max-w-[1080px] scroll-mt-28 overflow-hidden rounded-[28px] border border-gray-20 bg-white px-5 py-5 sm:mt-10 sm:rounded-4xl sm:px-8 sm:py-7"
             {...fadeUp(reduceMotion, 0.12)}
             viewport={{ once: true, amount: 0.35 }}
           >
+            {campaign.decorations && snowOn ? (
+              <FloatingSnowflake
+                index={7}
+                motion="wobble"
+                rotate={12}
+                delay={0.3}
+                className="absolute -right-4 -bottom-6 hidden size-24 opacity-30 sm:block sm:size-28"
+              />
+            ) : null}
             <p className="text-s-base font-semibold tracking-[0.08em] text-brand-80 uppercase">
               Про Базовый тариф
             </p>
             <h2 className="mt-3 text-pretty text-[22px] leading-7 font-medium tracking-tight text-gray-100 sm:text-[28px] sm:leading-9">
               Мы специально не стали прятать функции
             </h2>
-            <p className="mt-3 text-pretty text-m-base leading-7 text-gray-80 sm:text-l-base sm:leading-8">
+            <p
+              className={cn(
+                'mt-3 text-pretty text-m-base leading-7 text-gray-80 sm:text-l-base sm:leading-8',
+                campaign.decorations && snowOn && 'sm:pr-28',
+              )}
+            >
               Лимиты на Базовом касаются нагрузки, а не самого инструмента. Так вы можете
               попробовать платформу целиком: от интерактивных упражнений на доске до свободных окон
               в расписании, куда ещё помещается урок, от таймкодов в аудировании до готовых задач из

@@ -64,6 +64,17 @@
       opacity: 0.38;
     }
   }
+
+  @keyframes land-swap-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer utilities {
@@ -83,6 +94,36 @@
 
   .animate-messages-shield-ring {
     animation: messages-shield-ring 3.2s ease-in-out infinite;
+  }
+
+  .land-snowfall {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .land-swap-in {
+    animation: land-swap-in 0.22s ease-out;
+  }
+
+  @media (max-width: 767px) {
+    .land-snowfall {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .land-snowfall {
+      display: none;
+    }
+
+    .land-swap-in {
+      animation: none;
+    }
   }
 }
 

@@ -1,6 +1,9 @@
 import { Metadata } from 'next';
 import localFont from 'next/font/local';
 
+import { CampaignProvider } from 'components/campaign/CampaignProvider';
+import { Snowfall } from 'components/campaign/Snowfall';
+import { SnowPreferenceProvider, SnowToggle } from 'components/campaign/SnowPreference';
 import { Header } from 'components/Header';
 import { JsonLd } from 'components/seo/JsonLd';
 import { LandFooter } from 'components/support/LandFooter';
@@ -9,6 +12,7 @@ import { SupportModalProvider } from 'components/support/SupportModalContext';
 import { CookieBannerWrapper } from 'components/CookieBanner';
 import Script from 'next/script';
 import { Toaster } from 'sonner';
+import { getCampaignSnapshot } from 'lib/pricing/model';
 import { graphJsonLd, organizationJsonLd, websiteJsonLd } from 'lib/seo/jsonld';
 import { createPageMetadata } from 'lib/seo/metadata';
 import { SITE_URL } from 'lib/seo/site';
@@ -104,6 +108,8 @@ const neverMind = localFont({
 });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const campaign = getCampaignSnapshot();
+
   return (
     <html
       lang="ru"
@@ -140,11 +146,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={graphJsonLd(organizationJsonLd, websiteJsonLd)} />
         <CookieBannerWrapper />
         <Toaster />
-        <SupportModalProvider>
-          <Header />
-          {children}
-          <LandFooter />
-        </SupportModalProvider>
+        <CampaignProvider initial={campaign}>
+          <SnowPreferenceProvider>
+            <Snowfall />
+            <SnowToggle />
+            <SupportModalProvider>
+              <Header />
+              {children}
+              <LandFooter />
+            </SupportModalProvider>
+          </SnowPreferenceProvider>
+        </CampaignProvider>
       </body>
     </html>
   );
