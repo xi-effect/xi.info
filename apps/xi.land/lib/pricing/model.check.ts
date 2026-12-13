@@ -4,7 +4,6 @@ import { NEW_YEAR_CAMPAIGN, PRO_PERIODS } from './config';
 import { getSubscribeProUrl } from '../app_urls';
 import {
   getCampaignSnapshot,
-  getDiscountExplanation,
   getPricesSeoDescription,
   getProPeriodQuote,
   isNewYearCampaignActive,
@@ -153,10 +152,6 @@ assert.equal(duringLive.bannerTitle, 'Скидки до 39% на подписк�
 assert.equal(duringLive.bannerKicker, 'В новый год с sovlium');
 assert.doesNotMatch(duringLive.stripText, /около|примерно|27/);
 assert.match(duringLive.stripText, /скидки до 39%/);
-assert.equal(
-  getDiscountExplanation(),
-  'Проценты скидок указаны с округлением или в меньшую сторону.',
-);
 assert.match(getPricesSeoDescription(endOfPromoMsk), /Скидки до 39%/);
 assert.match(
   getPricesSeoDescription(afterPromoMsk),

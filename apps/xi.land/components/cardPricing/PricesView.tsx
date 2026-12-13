@@ -8,7 +8,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'pkg.accordion';
 
 import { type ProPeriodDaysT } from 'lib/pricing/config';
-import { getDiscountExplanation, getProPeriodQuote } from 'lib/pricing/model';
+import { getProPeriodQuote } from 'lib/pricing/model';
 
 import { useCampaign } from '../campaign/CampaignProvider';
 import { useSnowPreference } from '../campaign/SnowPreference';
@@ -150,10 +150,6 @@ export const PricesView = () => {
               />
             ))}
           </div>
-
-          <p className="mx-auto mt-4 max-w-[1080px] text-pretty text-[15px] leading-6 text-gray-70 sm:text-m-base">
-            {getDiscountExplanation()}
-          </p>
 
           <motion.aside
             className="mx-auto mt-4 max-w-[1080px] rounded-3xl border border-gray-10 bg-white px-5 py-4 sm:px-6"

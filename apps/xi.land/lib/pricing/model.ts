@@ -178,9 +178,6 @@ export const getCampaignScheduleLabel = () => {
   return null;
 };
 
-export const getDiscountExplanation = () =>
-  'Проценты скидок указаны с округлением или в меньшую сторону.';
-
 export const getCampaignSnapshot = (now = new Date()): CampaignSnapshotT => {
   const active = isNewYearCampaignActive(now);
   const savings = NEW_YEAR_CAMPAIGN.savingsUpToPercent;
